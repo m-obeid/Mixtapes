@@ -20,7 +20,9 @@ jobs:
       matrix:
         include:
           - arch: x86_64
-            runner: ubuntu-latest
+            # ubuntu-latest is 26.04 now, where /home/runner and /run/user are
+            # private and bwrap under sudo cannot reach either.
+            runner: ubuntu-24.04
           - arch: aarch64
             runner: ubuntu-24.04-arm
     steps:
