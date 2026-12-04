@@ -2,6 +2,7 @@
 
 pub mod add_to_playlist;
 pub mod allocate_bin;
+pub mod bar_row;
 pub mod card_grid;
 pub mod cover_picture;
 pub mod drag_scroll;
