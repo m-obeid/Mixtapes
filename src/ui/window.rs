@@ -190,7 +190,7 @@ impl MainWindow {
             view_stack.add_titled_with_icon(&nav, Some(name), &title, icon);
         }
         let lib_refresh = build_library_refresh();
-        header_bar.pack_end(&lib_refresh.root);
+        header_bar.pack_end(&lib_refresh.spinner);
 
         // -- search bar --------------------------------------------------
         let search_entry = gtk::SearchEntry::builder()
@@ -494,10 +494,11 @@ impl MainWindow {
         self.on_expand_requested();
     }
 
-    /// The shortcut: reload the visible page, when it is one the refresh button serves.
+    /// The menu item and the shortcut: reload the visible page, when it is one that reloads.
     pub fn refresh_current(&self) {
-        if self.lib_refresh.root.is_visible() && self.lib_refresh.button.is_visible() {
-            self.lib_refresh.button.emit_clicked();
+        let run = self.lib_refresh.run.borrow().clone();
+        if let Some(run) = run {
+            run();
         }
     }
 
@@ -1426,26 +1427,33 @@ impl MainWindow {
         }
     }
 
+    /// Refresh shows in the main menu only on a page that reloads, and not while one runs.
     fn update_refresh_button(&self) {
-        self.lib_refresh
-            .root
-            .set_visible(self.refresh_target().is_some());
+        let enabled = !self.lib_refresh.busy.get() && self.refresh_target().is_some();
+        if let Some(action) = self.window.lookup_action("refresh").and_downcast::<gio::SimpleAction>() {
+            action.set_enabled(enabled);
+        }
     }
 
     fn wire_refresh(self: &Rc<Self>) {
         let weak = Rc::downgrade(self);
-        self.lib_refresh.button.connect_clicked(move |_| {
+        let run = move || {
             let Some(w) = weak.upgrade() else { return };
+            if w.lib_refresh.busy.get() {
+                return;
+            }
             let Some(target) = w.refresh_target() else {
                 return;
             };
-            w.lib_refresh.button.set_visible(false);
+            w.lib_refresh.busy.set(true);
             w.lib_refresh.spinner.set_visible(true);
+            w.update_refresh_button();
             let done = {
                 let w = w.clone();
                 move || {
+                    w.lib_refresh.busy.set(false);
                     w.lib_refresh.spinner.set_visible(false);
-                    w.lib_refresh.button.set_visible(true);
+                    w.update_refresh_button();
                 }
             };
             match target {
@@ -1481,7 +1489,8 @@ impl MainWindow {
                     });
                 }
             }
-        });
+        };
+        self.lib_refresh.run.replace(Some(Rc::new(run)));
         let weak = Rc::downgrade(self);
         self.view_stack.connect_visible_child_name_notify(move |_| {
             if let Some(w) = weak.upgrade() {
@@ -2273,36 +2282,26 @@ impl ProgressButton {
     }
 }
 
-/// The header-bar refresh button and its spinner, shown for the root of each tab, user playlists and the history.
+/// Refresh lives in the main menu (#176). The tabs, user playlists and the
+/// history reload; the header shows a spinner while one does.
 pub struct LibraryRefresh {
-    root: gtk::Box,
-    button: gtk::Button,
     spinner: adw::Spinner,
+    busy: Cell<bool>,
+    run: RefCell<Option<Rc<dyn Fn()>>>,
 }
 
 fn build_library_refresh() -> LibraryRefresh {
-    let root = gtk::Box::builder()
-        .orientation(gtk::Orientation::Horizontal)
-        .visible(false)
-        .build();
-    let button = gtk::Button::builder()
-        .icon_name("view-refresh-symbolic")
-        .css_classes(["flat"])
-        .valign(gtk::Align::Center)
-        .tooltip_text(tr!("Refresh"))
-        .build();
     let spinner = adw::Spinner::builder()
         .valign(gtk::Align::Center)
         .margin_start(4)
         .margin_end(4)
+        .tooltip_text(tr!("Refreshing"))
         .visible(false)
         .build();
-    root.append(&button);
-    root.append(&spinner);
     LibraryRefresh {
-        root,
-        button,
         spinner,
+        busy: Cell::new(false),
+        run: RefCell::new(None),
     }
 }
 
@@ -2376,6 +2375,12 @@ fn build_primary_menu(window: &adw::ApplicationWindow) -> gtk::MenuButton {
     theme_item.set_attribute_value("custom", Some(&"theme-swatches".to_variant()));
     theme_section.append_item(&theme_item);
     menu.append_section(None, &theme_section);
+
+    let page_section = gio::Menu::new();
+    let refresh_item = gio::MenuItem::new(Some(&tr!("Refresh")), Some("win.refresh"));
+    refresh_item.set_attribute_value("hidden-when", Some(&"action-disabled".to_variant()));
+    page_section.append_item(&refresh_item);
+    menu.append_section(None, &page_section);
 
     let app_section = gio::Menu::new();
     app_section.append(Some(&tr!("Downloaded Songs")), Some("win.open-downloads"));
