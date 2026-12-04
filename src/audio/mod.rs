@@ -368,6 +368,7 @@ impl Engine {
             playbin.connect("source-setup", false, move |values| {
                 if let Ok(source) = values[1].get::<gst::Element>() {
                     apply_http_auth(&source, shared.http_auth.lock().unwrap().as_ref());
+                    request_range_from_start(&source);
                 }
                 None
             });
@@ -769,6 +770,30 @@ fn apply_http_auth(source: &gst::Element, auth: Option<&HttpAuth>) {
     }
 }
 
+/// googlevideo throttles a request without a Range header to about the
+/// stream's own bitrate, often below it, while `Range: bytes=0-` comes back
+/// at full speed (#193). souphttpsrc leaves the header off at offset 0 unless
+/// a stop is set, so queue a byte seek with an open-ended stop before the
+/// source starts. Later seeks from the demuxer replace it as usual.
+fn request_range_from_start(source: &gst::Element) {
+    if source.factory().is_none_or(|f| f.name() != "souphttpsrc") {
+        return;
+    }
+    let location = source.property::<Option<String>>("location").unwrap_or_default();
+    if !is_throttled_without_range(&location) {
+        return;
+    }
+    let seek = gst::event::Seek::new(1.0, gst::SeekFlags::empty(), gst::SeekType::Set, gst::format::Bytes::ZERO, gst::SeekType::Set, gst::format::Bytes::from_u64(1 << 62));
+    if !source.send_event(seek) {
+        tracing::debug!("source refused the ranged first request");
+    }
+}
+
+/// A googlevideo media URL. HLS playlists and segments are left alone.
+fn is_throttled_without_range(uri: &str) -> bool {
+    !is_live_uri(uri) && uri.split('?').next().is_some_and(|path| path.contains(".googlevideo.com/videoplayback"))
+}
+
 /// A pipeline time as minutes and seconds, or unknown.
 fn clock(time: Option<gst::ClockTime>) -> String {
     match time {
@@ -787,6 +812,14 @@ mod tests {
     /// A sink that has played once carries the device it landed on and
     /// connects there explicitly from then on, which is what kept playback on
     /// the speakers after headphones were plugged in.
+    #[test]
+    fn only_googlevideo_media_asks_for_a_range() {
+        assert!(is_throttled_without_range("https://rr4---sn-x.googlevideo.com/videoplayback?expire=1&mime=audio%2Fwebm"));
+        assert!(!is_throttled_without_range("https://manifest.googlevideo.com/api/manifest/hls_playlist/id/x/index.m3u8"));
+        assert!(!is_throttled_without_range("https://example.com/song.ogg?u=googlevideo.com/videoplayback"));
+        assert!(!is_throttled_without_range("file:///home/me/Music/song.opus"));
+    }
+
     #[test]
     fn only_picture_and_video_decoders_are_left_out() {
         assert!(decodes_pictures("Codec/Decoder/Video/Hardware"), "nvjpegdec and nvh264dec");
