@@ -19,6 +19,8 @@ pub struct LikeButton {
     track: RefCell<Option<Track>>,
     status: Cell<LikeStatus>,
     suppress_next_click: Cell<bool>,
+    /// Follows ratings made from other buttons, such as the player bar's.
+    like_changed: RefCell<Option<glib::SignalHandlerId>>,
 }
 
 impl LikeButton {
@@ -45,7 +47,18 @@ impl LikeButton {
             track: RefCell::new(None),
             status: Cell::new(LikeStatus::Indifferent),
             suppress_next_click: Cell::new(false),
+            like_changed: RefCell::new(None),
         });
+
+        let weak = Rc::downgrade(&this);
+        let handler = this.player.state().connect_like_changed(move |video_id, status| {
+            let Some(b) = weak.upgrade() else { return };
+            if b.video_id.borrow().as_ref().is_some_and(|v| v.0 == video_id) {
+                b.status.set(LikeStatus::parse(status));
+                b.update_icon();
+            }
+        });
+        this.like_changed.replace(Some(handler));
 
         let weak = Rc::downgrade(&this);
         this.button.connect_clicked(move |_| {
@@ -199,5 +212,8 @@ impl Drop for LikeButton {
     fn drop(&mut self) {
         // The popover is a child GtkButton's dispose does not unparent.
         self.popover.unparent();
+        if let Some(handler) = self.like_changed.take() {
+            self.player.state().disconnect(handler);
+        }
     }
 }

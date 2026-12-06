@@ -89,6 +89,12 @@
 
   <releases>
 
+    <release version="2026-12-06.0" date="2026-12-06">
+      <description>
+        <p>Mixtapes speaks Turkish, Brazilian Portuguese and Japanese now, adds a song to several playlists at once, keeps your computer awake while music plays, and streams no longer stop to buffer every few seconds.</p>
+      </description>
+    </release>
+
     <release version="2026-10-31.2" date="2026-11-29">
       <url type="details">https://github.com/m-obeid/Mixtapes/releases/tag/2026-10-31.0</url>
       <description>

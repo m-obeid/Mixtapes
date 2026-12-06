@@ -120,7 +120,10 @@ pub async fn record_play(api: &dyn Browse, http: &reqwest::Client, auth: Option<
 
 /// A 16-character playback id. YouTube only needs it to be different each time.
 fn cpn() -> String {
-    let mut seed = glib::monotonic_time() as u64 ^ 0x9e37_79b9_7f4a_7c15;
+    // The counter keeps two ids made in the same microsecond apart.
+    static CALLS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    let call = CALLS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let mut seed = (glib::monotonic_time() as u64).wrapping_add(call.wrapping_mul(0x2545_f491_4f6c_dd1d)) ^ 0x9e37_79b9_7f4a_7c15;
     (0..16)
         .map(|_| {
             // xorshift: a throwaway id needs no more than this.

@@ -3,7 +3,7 @@
 //! status the rows show, so the page parses the response itself. Everything
 //! here is a port of the MusicClient method of the same name.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 use std::path::Path;
 use std::sync::{Arc, LazyLock};
 
@@ -26,6 +26,7 @@ const SINGLE_SECTIONS: &str = "/contents/singleColumnBrowseResultsRenderer/tabs/
 const MAX_METRIC_PAGES: usize = 60;
 const MAX_CONTINUATION_PAGES: usize = 100;
 const YT_WEB_BROWSE_URL: &str = "https://www.youtube.com/youtubei/v1/browse?prettyPrint=false";
+const YT_WEB_ADD_TO_PLAYLIST_URL: &str = "https://www.youtube.com/youtubei/v1/playlist/get_add_to_playlist?prettyPrint=false";
 
 static VIEWS_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)^([\d.,]+)\s*([KMB])?\s+views?$").unwrap());
 static MPRE_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r#""(MPRE[A-Za-z0-9_\-]+)""#).unwrap());
@@ -402,7 +403,7 @@ async fn look_up_audio_version(api: &dyn Browse, video_id: &str) -> Result<Optio
     let watch = get_watch_playlist(api, Some(video_id), None, 1, false).await.unwrap_or_default();
     let Some(current) = watch.tracks.first() else { return Ok(None) };
     let cur_type = current.track.video_type.clone().unwrap_or_default().to_uppercase();
-    if cur_type == "MUSIC_VIDEO_TYPE_ATV" {
+    if cur_type == "MUSIC_VIDEO_TYPE_ATV" || names_another_cut(&current.track) {
         return Ok(None);
     }
     if let Some(cp) = &current.counterpart {
@@ -429,9 +430,11 @@ async fn search_audio_version(api: &dyn Browse, title: &str, artists: &[String],
     };
     let search_client = twins::search_client();
     let results = search(search_client.as_deref().unwrap_or(api), &query, Some(SearchFilter::Songs)).await?;
+    // The same cut too: a looser pass cuts "(feat. X) [Remix]" down to the plain title.
+    let marks = version_marks(title);
     let by_artist = |item: &&MediaItem| {
         let names: Vec<String> = item.artists.iter().map(|a| a.name.to_lowercase()).collect();
-        item.kind == ItemKind::Song && (artists.is_empty() || artists.iter().any(|a| names.contains(a)))
+        item.kind == ItemKind::Song && (artists.is_empty() || artists.iter().any(|a| names.contains(a))) && version_marks(&item.title) == marks
     };
     let wanted = normalize_title(title);
     if let Some(item) = results.items.iter().filter(by_artist).find(|i| normalize_title(&i.title) == wanted) {
@@ -483,7 +486,53 @@ const TWIN_LOOKUPS_AT_ONCE: usize = 6;
 
 /// Whether a row is a music video a song version may replace. A row of the listener's own playlist is left alone: its id is what removes it.
 fn convertible(track: &Track) -> bool {
-    track.may_have_audio_version() && track.set_video_id.is_none() && track.is_available
+    track.may_have_audio_version() && track.set_video_id.is_none() && track.is_available && !names_another_cut(track)
+}
+
+/// Words naming another cut of a song than the one everybody knows, matched as whole words in a lowercased title.
+const VERSION_MARKS: &[&str] = &[
+    "version", "ver", "instrumental", "inst", "karaoke", "off vocal", "off-vocal", "remix", "live", "acoustic", "sped up", "slowed", "reverb", "nightcore", "cover", "tv size", "anime size", "a cappella", "acapella", "8d",
+];
+
+/// The version marks in a title, in `VERSION_MARKS` order, so two titles name the same cut when their lists are equal.
+/// Only bracketed text counts, so a song called "Live Forever" or "Cover Me" is no other cut.
+pub(crate) fn version_marks(title: &str) -> Vec<&'static str> {
+    let lowered = bracketed(&title.to_lowercase());
+    VERSION_MARKS.iter().copied().filter(|mark| has_words(&lowered, mark)).collect()
+}
+
+/// The text inside (), [], full-width brackets and 【】, each part ending in a space so words stay apart.
+fn bracketed(title: &str) -> String {
+    let mut out = String::new();
+    let mut depth = 0usize;
+    for c in title.chars() {
+        match c {
+            '(' | '[' | '（' | '【' => depth += 1,
+            ')' | ']' | '）' | '】' if depth > 0 => {
+                depth -= 1;
+                out.push(' ');
+            }
+            _ if depth > 0 => out.push(c),
+            _ => {}
+        }
+    }
+    out
+}
+
+fn has_words(text: &str, words: &str) -> bool {
+    text.match_indices(words).any(|(at, _)| {
+        let before = text[..at].chars().next_back();
+        let after = text[at + words.len()..].chars().next();
+        !before.is_some_and(char::is_alphanumeric) && !after.is_some_and(char::is_alphanumeric)
+    })
+}
+
+/// A music video YouTube Music titles after another cut of its song.
+///
+/// It names some official videos after a song they are not: the Hana Hope video reads "(English version)", the regallily one "(Instrumental)".
+/// A song search on that title finds the other cut, so such a video keeps its own audio.
+fn names_another_cut(track: &Track) -> bool {
+    track.video_type.as_deref() == Some("MUSIC_VIDEO_TYPE_OMV") && !version_marks(&track.title).is_empty()
 }
 
 /// Turn the music videos whose song version is already known into it. Asks nobody, so a list shows at once. Answers how many rows changed.
@@ -613,6 +662,16 @@ pub async fn remove_playlist_items(api: &dyn Browse, playlist_id: &str, items: &
     }
     api.post("browse/edit_playlist", json!({ "playlistId": playlist_id.trim_start_matches("VL"), "actions": actions })).await?;
     Ok(())
+}
+
+/// Remove songs by their ids, every row of each, as the picker's untick does. No setVideoId needed.
+pub async fn remove_videos(api: &dyn Browse, playlist_id: &str, video_ids: &[String]) -> Result<(), NetError> {
+    let actions: Vec<Value> = video_ids.iter().map(|video| json!({ "action": "ACTION_REMOVE_VIDEO_BY_VIDEO_ID", "removedVideoId": video })).collect();
+    if actions.is_empty() {
+        return Ok(());
+    }
+    let response = api.post("browse/edit_playlist", json!({ "playlistId": playlist_id.trim_start_matches("VL"), "actions": actions })).await?;
+    edit_status(&response)
 }
 
 /// Move rows, in this order, in front of `next`, or to the end without one. Rows go by setVideoId.
@@ -945,27 +1004,52 @@ fn sapisid_hash(cookie: &str, origin: &str) -> Option<String> {
     Some(format!("SAPISIDHASH {ts}_{digest:x}"))
 }
 
+/// A signed in POST to youtube.com's own InnerTube, which answers some things YouTube Music's does not.
+fn yt_web_request(http: &reqwest::Client, auth: Option<&HttpAuth>, url: &str) -> reqwest::RequestBuilder {
+    let mut request = http
+        .post(url)
+        .header("Content-Type", "application/json")
+        .header("Accept-Language", "en-US,en;q=0.9")
+        .header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
+        .header("Origin", "https://www.youtube.com")
+        .header("Referer", "https://www.youtube.com/");
+    if let Some(auth) = auth {
+        if let Some(hash) = sapisid_hash(&auth.cookie, "https://www.youtube.com") {
+            request = request.header("Cookie", &auth.cookie).header("Authorization", hash).header("X-Origin", "https://www.youtube.com");
+        }
+    }
+    request
+}
+
+/// The playlists that already hold every one of these songs.
+///
+/// YouTube Music's own picker does not say. youtube.com's "Save to" dialog does, for the same playlists.
+/// `channel` is the brand account acted for, None for the Google account itself.
+pub async fn playlists_holding(http: &reqwest::Client, auth: &HttpAuth, channel: Option<&str>, video_ids: &[String]) -> Result<HashSet<String>, NetError> {
+    let mut context = json!({ "client": { "clientName": "WEB", "clientVersion": "2.20251120.00.00", "hl": "en", "gl": "US" } });
+    if let Some(channel) = channel {
+        context["user"] = json!({ "onBehalfOfUser": channel });
+    }
+    let body = json!({ "context": context, "videoIds": video_ids, "excludeWatchLater": true });
+    let response: Value = yt_web_request(http, Some(auth), YT_WEB_ADD_TO_PLAYLIST_URL).json(&body).send().await?.error_for_status()?.json().await?;
+    Ok(holding_playlists(&response))
+}
+
+fn holding_playlists(response: &Value) -> HashSet<String> {
+    walk_key(response, "playlistAddToOptionRenderer")
+        .into_iter()
+        .filter(|option| str_at(option, "/containsSelectedVideos") == Some("ALL"))
+        .filter_map(|option| str_at(option, "/playlistId").map(str::to_owned))
+        .collect()
+}
+
 /// Port of get_playlist_view_counts: youtube.com's copy of the playlist
 /// carries a view count per row, YouTube Music's does not.
 pub async fn playlist_view_counts(http: &reqwest::Client, auth: Option<&HttpAuth>, playlist_id: &str) -> Result<SortMetric, NetError> {
     let Some(browse_id) = normalize_browse_playlist_id(playlist_id) else { return Ok(SortMetric::new()) };
     let mut body = json!({ "context": { "client": { "clientName": "WEB", "clientVersion": "2.20240101.00.00", "hl": "en", "gl": "US" } }, "browseId": browse_id });
     let mut views = SortMetric::new();
-    let send = |body: Value| {
-        let mut request = http
-            .post(YT_WEB_BROWSE_URL)
-            .header("Content-Type", "application/json")
-            .header("Accept-Language", "en-US,en;q=0.9")
-            .header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
-            .header("Origin", "https://www.youtube.com")
-            .header("Referer", "https://www.youtube.com/");
-        if let Some(auth) = auth {
-            if let Some(hash) = sapisid_hash(&auth.cookie, "https://www.youtube.com") {
-                request = request.header("Cookie", &auth.cookie).header("Authorization", hash).header("X-Origin", "https://www.youtube.com");
-            }
-        }
-        request.json(&body).send()
-    };
+    let send = |body: Value| yt_web_request(http, auth, YT_WEB_BROWSE_URL).json(&body).send();
     let mut response: Value = match send(body.clone()).await {
         Ok(r) => r.json().await?,
         Err(err) => {
@@ -1162,6 +1246,39 @@ mod tests {
         let ids = ["a".to_owned()];
         assert_eq!(add_actions(&ids, true)[0]["dedupeOption"], "DEDUPE_OPTION_SKIP");
         assert!(add_actions(&ids, false)[0].get("dedupeOption").is_none());
+    }
+
+    #[test]
+    fn a_playlist_holds_the_songs_only_when_youtube_says_all() {
+        let option = |id: &str, contains: &str| json!({ "playlistAddToOptionRenderer": { "playlistId": id, "containsSelectedVideos": contains } });
+        let response = json!({ "contents": [{ "addToPlaylistRenderer": { "playlists": [option("PLa", "ALL"), option("PLb", "NONE"), option("PLc", "SOME")] } }] });
+        assert_eq!(holding_playlists(&response), HashSet::from(["PLa".to_owned()]));
+    }
+
+    #[test]
+    fn another_cut_of_a_song_is_told_apart() {
+        assert_eq!(version_marks("旅のゆくえ(English version) - Destination of the journey(English version)"), ["version"]);
+        assert_eq!(version_marks("キラキラの灰 (Anime Size Instrumental) - Twinkling Ash (Anime Size Instrumental)"), ["instrumental", "anime size"]);
+        assert_eq!(version_marks("flowers (English ver.)"), ["ver"]);
+        assert_eq!(version_marks("Song (Off Vocal)"), ["off vocal"]);
+        assert_eq!(version_marks("Song (Inst.)"), ["inst"]);
+        assert!(version_marks("旅のゆくえ - Destination of the journey").is_empty());
+        assert!(version_marks("すずめ - Suzume (feat. Toaka)").is_empty());
+        assert!(version_marks("Alive (Discover Universal)").is_empty(), "only whole words count");
+        assert!(version_marks("Oasis - Live Forever (Official Video)").is_empty(), "the song's own name is no mark");
+        assert!(version_marks("Cover Me").is_empty());
+        assert_eq!(version_marks("Cover Me [Live at Wembley]"), ["live"]);
+    }
+
+    #[test]
+    fn a_video_named_after_another_cut_keeps_its_own_audio() {
+        let video = |title: &str, kind: &str| Track { video_id: crate::model::VideoId("v".into()), title: title.into(), video_type: Some(kind.into()), ..Track::default() };
+        assert!(!convertible(&video("旅のゆくえ(English version) - Destination of the journey(English version)", "MUSIC_VIDEO_TYPE_OMV")));
+        assert!(!convertible(&video("キラキラの灰 (Instrumental) - Twinkling Ash (Instrumental)", "MUSIC_VIDEO_TYPE_OMV")));
+        assert!(convertible(&video("すずめ - Suzume (feat. Toaka)", "MUSIC_VIDEO_TYPE_OMV")));
+        assert!(convertible(&video("Oasis - Live Forever (Official Video)", "MUSIC_VIDEO_TYPE_OMV")));
+        assert!(convertible(&video("Twinkling Ash (Instrumental)", "MUSIC_VIDEO_TYPE_UGC")), "an upload says what it is");
+        assert!(!convertible(&video("すずめ - Suzume (feat. Toaka)", crate::model::AUDIO_VIDEO_TYPE)), "a song stays itself");
     }
 
     #[test]

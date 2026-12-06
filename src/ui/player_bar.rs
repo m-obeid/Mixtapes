@@ -18,11 +18,14 @@ use crate::ui::format_time;
 use crate::ui::like_button::LikeButton;
 use crate::ui::widgets::sheet_stack::{watch_drag, SheetDrag};
 use crate::ui::marquee::MarqueeLabel;
+use crate::ui::widgets::bar_row::BarRow;
 
 /// Position updates are ignored this long after a user seek, until the pipeline catches up.
 const SEEK_GUARD: Duration = Duration::from_millis(800);
 const SCROLL_SEEK_STEP: f64 = 2.0;
 const SWIPE_COOLDOWN: Duration = Duration::from_millis(500);
+/// Below this the title would be squeezed to make room for a centered transport.
+const CENTERED_TRANSPORT_WIDTH: i32 = 900;
 
 /// Callbacks the window provides. Artist and album carry (id, name).
 pub struct PlayerBarCallbacks {
@@ -43,6 +46,13 @@ struct LateCallbacks {
 pub struct PlayerBar {
     root: gtk::Box,
     content_box: gtk::Box,
+    /// Song on the left, transport in the middle when wide, the rest on the right.
+    layout: BarRow,
+    /// Where the transport is heading, and the slide taking it there.
+    transport_centered: Cell<Option<bool>>,
+    transport_slide: RefCell<Option<adw::TimedAnimation>>,
+    song_box: gtk::Box,
+    transport_box: gtk::Box,
     controls_box: gtk::Box,
     scale: gtk::Scale,
     timings: gtk::Label,
@@ -111,7 +121,12 @@ impl PlayerBar {
             .has_frame(false)
             .child(&cover_wrapper)
             .build();
-        content_box.append(&cover_btn);
+        let song_box = gtk::Box::builder()
+            .orientation(gtk::Orientation::Horizontal)
+            .spacing(12)
+            .hexpand(true)
+            .build();
+        song_box.append(&cover_btn);
 
         // Title marquee plus one link button per artist.
         let meta_box = gtk::Box::builder()
@@ -130,7 +145,7 @@ impl PlayerBar {
             .build();
         meta_box.append(title.widget());
         meta_box.append(&artists_box);
-        content_box.append(&meta_box);
+        song_box.append(&meta_box);
 
         // Transport controls.
         let controls_box = gtk::Box::builder()
@@ -144,10 +159,16 @@ impl PlayerBar {
             .css_classes(["caption", "numeric"])
             .valign(gtk::Align::Center)
             .build();
+        // Previous, play and next move as one, between the center and the right side.
+        let transport_box = gtk::Box::builder()
+            .orientation(gtk::Orientation::Horizontal)
+            .spacing(6)
+            .valign(gtk::Align::Center)
+            .build();
         controls_box.append(&timings);
 
         let prev_btn = flat_button("media-skip-backward-symbolic", &tr!("Previous"));
-        controls_box.append(&prev_btn);
+        transport_box.append(&prev_btn);
 
         let play_stack = gtk::Stack::builder()
             .transition_type(gtk::StackTransitionType::Crossfade)
@@ -164,10 +185,10 @@ impl PlayerBar {
             .child(&play_stack)
             .tooltip_text(tr!("Play"))
             .build();
-        controls_box.append(&play_btn);
+        transport_box.append(&play_btn);
 
         let next_btn = flat_button("media-skip-forward-symbolic", &tr!("Next"));
-        controls_box.append(&next_btn);
+        transport_box.append(&next_btn);
 
         // Volume: button plus a slider that slides out on hover.
         let volume_btn = flat_button("audio-volume-high-symbolic", &tr!("Mute"));
@@ -239,11 +260,17 @@ impl PlayerBar {
         let expand_btn = flat_button("go-up-symbolic", &tr!("Expand player"));
         controls_box.append(&expand_btn);
 
-        content_box.append(&controls_box);
+        let layout = BarRow::new(&song_box, &transport_box, &controls_box, 12);
+        content_box.append(&layout);
 
         let bar = Rc::new(Self {
             root,
             content_box,
+            layout,
+            transport_centered: Cell::new(None),
+            transport_slide: RefCell::new(None),
+            song_box,
+            transport_box,
             controls_box,
             scale,
             timings,
@@ -360,6 +387,7 @@ impl PlayerBar {
         self.compact.set(compact);
         self.last_responsive_width.set(-1);
         if compact {
+            self.set_transport_centered(false, false);
             for control in self.responsive_order() {
                 self.set_control_location(&control, true);
             }
@@ -389,7 +417,10 @@ impl PlayerBar {
         self.content_box.set_margin_top(margin);
         self.content_box.set_margin_bottom(margin);
         self.content_box.set_spacing(margin);
+        self.song_box.set_spacing(margin);
         self.controls_box.set_spacing(margin);
+        self.transport_box.set_spacing(margin);
+        self.layout.set_spacing(margin);
     }
 
     fn state(&self) -> &PlayerState {
@@ -820,6 +851,9 @@ impl PlayerBar {
             return;
         }
         self.last_responsive_width.set(width);
+        // The first width the bar gets places the transport; later ones slide it.
+        let animate = self.transport_centered.get().is_some();
+        self.set_transport_centered(width >= CENTERED_TRANSPORT_WIDTH, animate);
 
         let candidates: [(gtk::Widget, bool); 3] = [
             (self.like.widget().clone().upcast(), width >= 720),
@@ -849,7 +883,35 @@ impl PlayerBar {
                 return prev.clone();
             }
         }
-        self.next_btn.clone().upcast()
+        self.timings.clone().upcast()
+    }
+
+    /// Wide bars hold the transport in the middle, where the pointer usually is (#176).
+    /// Narrow ones keep it on the right, so the title has room. The timings follow it either way.
+    fn set_transport_centered(&self, centered: bool, animate: bool) {
+        if self.transport_centered.get() == Some(centered) {
+            return;
+        }
+        self.transport_centered.set(Some(centered));
+        if let Some(slide) = self.transport_slide.take() {
+            adw::prelude::AnimationExt::pause(&slide);
+        }
+        let target = if centered { 1.0 } else { 0.0 };
+        if !animate {
+            self.layout.set_centered(target);
+            return;
+        }
+        let layout = self.layout.clone();
+        let slide = adw::TimedAnimation::builder()
+            .widget(&self.layout)
+            .value_from(self.layout.centered())
+            .value_to(target)
+            .duration(250)
+            .easing(adw::Easing::EaseOutCubic)
+            .target(&adw::CallbackAnimationTarget::new(move |value| layout.set_centered(value)))
+            .build();
+        adw::prelude::AnimationExt::play(&slide);
+        self.transport_slide.replace(Some(slide));
     }
 
     fn set_control_location(&self, control: &gtk::Widget, inline: bool) {

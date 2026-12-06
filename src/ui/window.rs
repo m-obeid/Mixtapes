@@ -13,6 +13,7 @@ use adw::prelude::*;
 use gtk::{gdk, gio, glib};
 
 use crate::App;
+use crate::paths::Paths;
 use crate::net::ytmusic::AuthState;
 use crate::state::PlayerState;
 use crate::model::Track;
@@ -122,6 +123,10 @@ impl MainWindow {
             .default_width(1040)
             .default_height(700)
             .build();
+        restore_window_size(&window, &ctx.paths);
+        if ctx.demo.is_none() {
+            remember_window_size(&window, &ctx.paths);
+        }
         let toast_overlay = adw::ToastOverlay::new();
         install_actions(&window, app, ctx);
 
@@ -185,7 +190,7 @@ impl MainWindow {
             view_stack.add_titled_with_icon(&nav, Some(name), &title, icon);
         }
         let lib_refresh = build_library_refresh();
-        header_bar.pack_end(&lib_refresh.root);
+        header_bar.pack_end(&lib_refresh.spinner);
 
         // -- search bar --------------------------------------------------
         let search_entry = gtk::SearchEntry::builder()
@@ -489,10 +494,11 @@ impl MainWindow {
         self.on_expand_requested();
     }
 
-    /// The shortcut: reload the visible page, when it is one the refresh button serves.
+    /// The menu item and the shortcut: reload the visible page, when it is one that reloads.
     pub fn refresh_current(&self) {
-        if self.lib_refresh.root.is_visible() && self.lib_refresh.button.is_visible() {
-            self.lib_refresh.button.emit_clicked();
+        let run = self.lib_refresh.run.borrow().clone();
+        if let Some(run) = run {
+            run();
         }
     }
 
@@ -1421,26 +1427,33 @@ impl MainWindow {
         }
     }
 
+    /// Refresh shows in the main menu only on a page that reloads, and not while one runs.
     fn update_refresh_button(&self) {
-        self.lib_refresh
-            .root
-            .set_visible(self.refresh_target().is_some());
+        let enabled = !self.lib_refresh.busy.get() && self.refresh_target().is_some();
+        if let Some(action) = self.window.lookup_action("refresh").and_downcast::<gio::SimpleAction>() {
+            action.set_enabled(enabled);
+        }
     }
 
     fn wire_refresh(self: &Rc<Self>) {
         let weak = Rc::downgrade(self);
-        self.lib_refresh.button.connect_clicked(move |_| {
+        let run = move || {
             let Some(w) = weak.upgrade() else { return };
+            if w.lib_refresh.busy.get() {
+                return;
+            }
             let Some(target) = w.refresh_target() else {
                 return;
             };
-            w.lib_refresh.button.set_visible(false);
+            w.lib_refresh.busy.set(true);
             w.lib_refresh.spinner.set_visible(true);
+            w.update_refresh_button();
             let done = {
                 let w = w.clone();
                 move || {
+                    w.lib_refresh.busy.set(false);
                     w.lib_refresh.spinner.set_visible(false);
-                    w.lib_refresh.button.set_visible(true);
+                    w.update_refresh_button();
                 }
             };
             match target {
@@ -1476,7 +1489,8 @@ impl MainWindow {
                     });
                 }
             }
-        });
+        };
+        self.lib_refresh.run.replace(Some(Rc::new(run)));
         let weak = Rc::downgrade(self);
         self.view_stack.connect_visible_child_name_notify(move |_| {
             if let Some(w) = weak.upgrade() {
@@ -2268,36 +2282,26 @@ impl ProgressButton {
     }
 }
 
-/// The header-bar refresh button and its spinner, shown for the root of each tab, user playlists and the history.
+/// Refresh lives in the main menu (#176). The tabs, user playlists and the
+/// history reload; the header shows a spinner while one does.
 pub struct LibraryRefresh {
-    root: gtk::Box,
-    button: gtk::Button,
     spinner: adw::Spinner,
+    busy: Cell<bool>,
+    run: RefCell<Option<Rc<dyn Fn()>>>,
 }
 
 fn build_library_refresh() -> LibraryRefresh {
-    let root = gtk::Box::builder()
-        .orientation(gtk::Orientation::Horizontal)
-        .visible(false)
-        .build();
-    let button = gtk::Button::builder()
-        .icon_name("view-refresh-symbolic")
-        .css_classes(["flat"])
-        .valign(gtk::Align::Center)
-        .tooltip_text(tr!("Refresh"))
-        .build();
     let spinner = adw::Spinner::builder()
         .valign(gtk::Align::Center)
         .margin_start(4)
         .margin_end(4)
+        .tooltip_text(tr!("Refreshing"))
         .visible(false)
         .build();
-    root.append(&button);
-    root.append(&spinner);
     LibraryRefresh {
-        root,
-        button,
         spinner,
+        busy: Cell::new(false),
+        run: RefCell::new(None),
     }
 }
 
@@ -2371,6 +2375,12 @@ fn build_primary_menu(window: &adw::ApplicationWindow) -> gtk::MenuButton {
     theme_item.set_attribute_value("custom", Some(&"theme-swatches".to_variant()));
     theme_section.append_item(&theme_item);
     menu.append_section(None, &theme_section);
+
+    let page_section = gio::Menu::new();
+    let refresh_item = gio::MenuItem::new(Some(&tr!("Refresh")), Some("win.refresh"));
+    refresh_item.set_attribute_value("hidden-when", Some(&"action-disabled".to_variant()));
+    page_section.append_item(&refresh_item);
+    menu.append_section(None, &page_section);
 
     let app_section = gio::Menu::new();
     app_section.append(Some(&tr!("Downloaded Songs")), Some("win.open-downloads"));
@@ -2517,8 +2527,10 @@ impl AvatarProfile {
             let url = photo.clone();
             let net = net.clone();
             let weak = Rc::downgrade(profile);
+            // Covers load at twice their size. A denser screen, such as a phone at 2.75x, needs more for a sharp photo.
+            let target = AVATAR_LARGE * (profile.large.scale_factor().max(2) as u32) / 2;
             glib::spawn_future_local(async move {
-                let texture = load_texture(&net, &url, Some(AVATAR_LARGE)).await;
+                let texture = load_texture(&net, &url, Some(target)).await;
                 let Some(profile) = weak.upgrade() else {
                     return;
                 };
@@ -2998,6 +3010,70 @@ fn build_shortcuts_dialog() -> adw::ShortcutsDialog {
         dialog.add(section);
     }
     dialog
+}
+
+const WINDOW_WIDTH_PREF: &str = "window_width";
+const WINDOW_HEIGHT_PREF: &str = "window_height";
+const WINDOW_MAXIMIZED_PREF: &str = "window_maximized";
+
+/// The size and maximized state from the last session (#180).
+fn restore_window_size(window: &adw::ApplicationWindow, paths: &Paths) {
+    let prefs = paths.read_prefs();
+    let dim = |key: &str| prefs.get(key).and_then(|v| v.as_i64()).filter(|v| (320..=16384).contains(v)).map(|v| v as i32);
+    if let (Some(width), Some(height)) = (dim(WINDOW_WIDTH_PREF), dim(WINDOW_HEIGHT_PREF)) {
+        window.set_default_size(width, height);
+    }
+    if prefs.get(WINDOW_MAXIMIZED_PREF).and_then(|v| v.as_bool()).unwrap_or(false) {
+        window.maximize();
+    }
+}
+
+/// Save the size a moment after it settles, so every way of quitting keeps it.
+fn remember_window_size(window: &adw::ApplicationWindow, paths: &Paths) {
+    let timer: Rc<RefCell<Option<glib::SourceId>>> = Rc::default();
+    let save = {
+        let paths = paths.clone();
+        move |win: &adw::ApplicationWindow| {
+            // Fullscreen is not kept, and it would hide the real maximized state.
+            if win.is_fullscreen() {
+                return;
+            }
+            // GTK keeps the default size at the unmaximized size while maximized.
+            let (width, height) = win.default_size();
+            let maximized = win.is_maximized();
+            paths.update_prefs(|prefs| {
+                if width > 0 && height > 0 {
+                    prefs.insert(WINDOW_WIDTH_PREF.into(), width.into());
+                    prefs.insert(WINDOW_HEIGHT_PREF.into(), height.into());
+                }
+                prefs.insert(WINDOW_MAXIMIZED_PREF.into(), maximized.into());
+            });
+        }
+    };
+    let save = Rc::new(save);
+    for prop in ["default-width", "default-height", "maximized"] {
+        let (timer, save) = (timer.clone(), save.clone());
+        window.connect_notify_local(Some(prop), move |win, _| {
+            if let Some(id) = timer.borrow_mut().take() {
+                id.remove();
+            }
+            let (timer_in, save, win) = (timer.clone(), save.clone(), win.downgrade());
+            let id = glib::timeout_add_local_once(Duration::from_millis(500), move || {
+                timer_in.borrow_mut().take();
+                if let Some(win) = win.upgrade() {
+                    save(&win);
+                }
+            });
+            timer.borrow_mut().replace(id);
+        });
+    }
+    window.connect_close_request(move |win| {
+        if let Some(id) = timer.borrow_mut().take() {
+            id.remove();
+        }
+        save(win);
+        glib::Propagation::Proceed
+    });
 }
 
 /// Hide instead of quitting while something is queued, unless background play is off.
