@@ -108,6 +108,8 @@ mod imp {
                     Signal::builder("notice").param_types([String::static_type()]).build(),
                     // The position jumped somewhere clients cannot predict.
                     Signal::builder("seeked").param_types([f64::static_type()]).build(),
+                    // video_id, like status: a song's rating changed, wherever its button sits.
+                    Signal::builder("like-changed").param_types([String::static_type(), String::static_type()]).build(),
                 ]
             })
         }
@@ -164,6 +166,19 @@ impl PlayerState {
     /// Announce a seek, which MPRIS reports separately from position ticks.
     pub fn emit_seeked(&self, position: f64) {
         self.emit_by_name::<()>("seeked", &[&position]);
+    }
+
+    pub fn emit_like_changed(&self, video_id: &str, status: &str) {
+        self.emit_by_name::<()>("like-changed", &[&video_id, &status]);
+    }
+
+    pub fn connect_like_changed(&self, f: impl Fn(&str, &str) + 'static) -> glib::SignalHandlerId {
+        self.connect_local("like-changed", false, move |values| {
+            let video_id = values.get(1).and_then(|v| v.get::<String>().ok()).unwrap_or_default();
+            let status = values.get(2).and_then(|v| v.get::<String>().ok()).unwrap_or_default();
+            f(&video_id, &status);
+            None
+        })
     }
 
     pub fn connect_seeked(&self, f: impl Fn(f64) + 'static) -> glib::SignalHandlerId {

@@ -549,6 +549,7 @@ impl Player {
         if self.state.video_id() == video_id.as_str() {
             self.state.set_like_status(status.as_str().to_owned());
         }
+        self.state.emit_like_changed(video_id.as_str(), status.as_str());
     }
 
     /// Attach the event pumps to the GTK main context. Call once, from startup.
