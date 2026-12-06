@@ -134,5 +134,11 @@ s = re.sub(r'<item name="android:windowSplashScreenBackground">[^<]*</item>', '<
 s = re.sub(r'<item name="android:windowSplashScreenAnimatedIcon">[^<]*</item>', '<item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_animated</item>\n        <item name="android:windowSplashScreenAnimationDuration">1000</item>\n        <item name="android:windowBackground">@color/splash_bg</item>', s)
 open(p, 'w').write(s)
 SPLASH
-(cd .pixiewood/android && ./gradlew --no-daemon -q assembleDebug)
+# Maven Central answers 429 Too Many Requests now and then. A minute later it serves again.
+for attempt in 1 2 3; do
+    (cd .pixiewood/android && ./gradlew --no-daemon -q assembleDebug) && break
+    [ "$attempt" = 3 ] && exit 1
+    echo "Gradle failed, trying again in a minute"
+    sleep 60
+done
 ls -la .pixiewood/android/app/build/outputs/apk/debug/app-arm64-v8a-debug.apk
