@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<app xmlns="https://sp1rit.arpa/pixiewood/" xmlns:xi="http://www.w3.org/2001/XInclude">
+	<metainfo vercalc="count">
+		<xi:include href="build://aarch64/com.pocoguy.Mixtapes.metainfo.xml" parse="xml"/>
+	</metainfo>
+	<style>
+		<theme name="adw"/>
+		<icon type="generate">
+			<!-- The launcher icon pixiewood made from com.pocoguy.Muse.svg at scale .55. Converting the SVG needs Android Studio's jars. -->
+			<drawable target="foreground" type="avd" path="src://../icons/launcher-foreground.xml"/>
+			<color target="background">#FFFFFF</color>
+		</icon>
+	</style>
+	<!-- Pinned to what was tested on the phone. android/patches applies on top. -->
+	<dependencies>
+		<glib revision="e1ce9a0301f8c3a72e5914a8594e58dd9546718e">
+			<patch>hack</patch>
+		</glib>
+		<fontconfig revision="941367c903c60621fc8ab83281d5ab38c9b61134"/>
+		<gtk revision="2bf196873b3b99b12f1aae5e079a72aac79e7d7f"/>
+		<libadwaita revision="1d848ba96eea063119e0338e58c8b203fcaa0c08"/>
+	</dependencies>
+	<build target="mixtapes-main">
+		<!-- Debug builds leave FreeType and fontconfig unoptimized, and the first font scan then takes 30+ s. -->
+		<configure-options>
+			<option>-Dfreetype2:optimization=2</option>
+			<option>-Dfreetype2:debug=false</option>
+			<option>-Dfontconfig:optimization=2</option>
+			<option>-Dfontconfig:debug=false</option>
+		</configure-options>
+		<architectures>
+			<arch>aarch64</arch>
+		</architectures>
+	</build>
+</app>

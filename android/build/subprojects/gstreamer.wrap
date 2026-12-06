@@ -1,0 +1,5 @@
+[wrap-file]
+directory = gstreamer-1.26.11
+source_url = https://gstreamer.freedesktop.org/src/gstreamer/gstreamer-1.26.11.tar.xz
+source_filename = gstreamer-1.26.11.tar.xz
+source_hash = 2e0bd192d0438ea606a6f76a95c8e16542167656ffec2c2bc3aaf6ee0837fbf6

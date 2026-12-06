@@ -1,0 +1,5 @@
+[wrap-git]
+directory = pango
+url = https://gitlab.gnome.org/GNOME/pango.git
+revision = acdaf4f8945107bf322a344d58ef3901d727b0bc
+depth = 1

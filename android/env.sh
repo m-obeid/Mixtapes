@@ -1,6 +1,6 @@
 # Source this to build Mixtapes for Android against the GTK and GStreamer that
-# pixiewood builds. MIXTAPES_ANDROID_BUILD is that meson build directory.
-: "${MIXTAPES_ANDROID_BUILD:=$HOME/Projects/gtkrs-android-demo/.pixiewood/bin-aarch64}"
+# pixiewood builds. Source it from the checkout root. MIXTAPES_ANDROID_BUILD is that meson build directory.
+: "${MIXTAPES_ANDROID_BUILD:=$PWD/android/build/.pixiewood/bin-aarch64}"
 ndk=$(command ls -d "${ANDROID_HOME:-$HOME/Android/Sdk}"/ndk/* | sort -V | tail -1)
 bin="$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin"
 export PATH="$HOME/.cargo/bin:$PATH"

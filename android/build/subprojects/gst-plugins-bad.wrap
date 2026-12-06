@@ -1,0 +1,5 @@
+[wrap-file]
+directory = gst-plugins-bad-1.26.11
+source_url = https://gstreamer.freedesktop.org/src/gst-plugins-bad/gst-plugins-bad-1.26.11.tar.xz
+source_filename = gst-plugins-bad-1.26.11.tar.xz
+source_hash = 110fb82795f0e569b1e27b12ab9699d35c7762e1ff4db95335d6ac8d1442af3d

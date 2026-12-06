@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application" xmlns="https://specifications.freedesktop.org/metainfo/1.0">
+  <id>com.pocoguy.Mixtapes</id>
+  <name>Mixtapes</name>
+  <summary>Listen to YouTube Music</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <description><p>A YouTube Music player.</p></description>
+  <launchable type="desktop-id">com.pocoguy.Mixtapes.desktop</launchable>
+  <recommends><internet>always</internet></recommends>
+  <releases><release version="@VERSION@-experimental" date="@DATE@"/></releases>
+</component>
