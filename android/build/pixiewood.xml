@@ -7,7 +7,7 @@
 		<theme name="adw"/>
 		<icon type="generate">
 			<!-- The launcher icon pixiewood made from com.pocoguy.Muse.svg at scale .55. Converting the SVG needs Android Studio's jars. -->
-			<drawable target="foreground" type="avd" path="src://../icons/launcher-foreground.xml"/>
+			<drawable target="foreground" type="avd" path="src://launcher-foreground.xml"/>
 			<color target="background">#FFFFFF</color>
 		</icon>
 	</style>
