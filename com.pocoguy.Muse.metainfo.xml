@@ -89,6 +89,30 @@
 
   <releases>
 
+    <release version="2026-12-06.0" date="2026-12-06">
+      <description>
+        <p>Mixtapes speaks Turkish, Brazilian Portuguese and Japanese now, adds a song to several playlists at once, and streams no longer stop to buffer every few seconds.</p>
+        <ul>
+          <li>Add a song to several playlists at once. The picker ticks the playlists the song is already in</li>
+          <li>Playback controls sit in the middle of the player bar on wide windows</li>
+          <li>Refresh moved into the main menu</li>
+          <li>Mixtapes remembers its window size</li>
+          <li>Your computer no longer suspends while music plays</li>
+          <li>Drag carousels with the mouse</li>
+          <li>Right-click a lyric line to copy it</li>
+          <li>Select in a song's right-click menu starts selection mode</li>
+        </ul>
+        <ul>
+          <li>Streams buffered every few seconds until you seeked</li>
+          <li>A song added to a playlist while it played could not be played until the queue was cleared</li>
+          <li>The like button stayed filled on the next song, and a like from the player bar did not show in an open playlist</li>
+          <li>Some playlist songs played as a different version, such as an English cover or an instrumental</li>
+          <li>Arabic and Hebrew synced lyrics ran the wrong way</li>
+          <li>Black borders and stutter on Windows</li>
+        </ul>
+      </description>
+    </release>
+
     <release version="2026-10-31.2" date="2026-11-29">
       <url type="details">https://github.com/m-obeid/Mixtapes/releases/tag/2026-10-31.0</url>
       <description>
