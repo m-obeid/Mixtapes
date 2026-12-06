@@ -2527,8 +2527,10 @@ impl AvatarProfile {
             let url = photo.clone();
             let net = net.clone();
             let weak = Rc::downgrade(profile);
+            // Covers load at twice their size. A denser screen, such as a phone at 2.75x, needs more for a sharp photo.
+            let target = AVATAR_LARGE * (profile.large.scale_factor().max(2) as u32) / 2;
             glib::spawn_future_local(async move {
-                let texture = load_texture(&net, &url, Some(AVATAR_LARGE)).await;
+                let texture = load_texture(&net, &url, Some(target)).await;
                 let Some(profile) = weak.upgrade() else {
                     return;
                 };
