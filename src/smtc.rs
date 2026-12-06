@@ -1,14 +1,192 @@
 //! System media controls outside Linux, where `mpris.rs` serves MPRIS. On
 //! Windows this is the System Media Transport Controls: the media flyout, the
-//! lock screen and the keyboard's media keys. Elsewhere it keeps the two calls
-//! main.rs makes and does nothing.
+//! lock screen and the keyboard's media keys. On Android it is a MediaSession:
+//! the lock screen, the quick settings player and the playback notification.
+//! Elsewhere it keeps the two calls main.rs makes and does nothing.
 
-#[cfg(not(windows))]
+#[cfg(target_os = "android")]
+pub use android::{Mpris, android_command};
+#[cfg(not(any(windows, target_os = "android")))]
 pub use stub::Mpris;
 #[cfg(windows)]
 pub use win::Mpris;
 
-#[cfg(not(windows))]
+#[cfg(target_os = "android")]
+mod android {
+    use std::cell::Cell;
+    use std::rc::Rc;
+    use std::sync::OnceLock;
+
+    use gtk::glib;
+    use gtk::prelude::*;
+
+    use crate::App;
+    use crate::model::PlaybackStatus;
+    use crate::player::Player;
+
+    /// A button pressed on the lock screen or in quick settings, numbered as in PlaybackService.java.
+    #[derive(Debug)]
+    enum Command {
+        Play,
+        Pause,
+        Toggle,
+        Next,
+        Previous,
+        Stop,
+        Seek(f64),
+    }
+
+    static COMMANDS: OnceLock<async_channel::Sender<Command>> = OnceLock::new();
+
+    /// Called on Android's main thread by PlaybackService.nativeCommand.
+    pub fn android_command(command: i32, arg: i64) {
+        let command = match command {
+            0 => Command::Play,
+            1 => Command::Pause,
+            2 => Command::Toggle,
+            3 => Command::Next,
+            4 => Command::Previous,
+            5 => Command::Stop,
+            6 => Command::Seek(arg as f64 / 1000.0),
+            _ => return,
+        };
+        if let Some(commands) = COMMANDS.get() {
+            let _ = commands.try_send(command);
+        }
+    }
+
+    pub struct Mpris {
+        player: Rc<Player>,
+        /// A session update is queued for the next idle.
+        queued: Cell<bool>,
+        /// Looks left for a cover file that is still being fetched.
+        art_retries: Cell<u32>,
+    }
+
+    impl Mpris {
+        pub fn start(ctx: &Rc<App>) -> Rc<Self> {
+            let (tx, rx) = async_channel::unbounded::<Command>();
+            let _ = COMMANDS.set(tx);
+            crate::android::register_media_commands();
+            let this = Rc::new(Self { player: ctx.player.clone(), queued: Cell::new(false), art_retries: Cell::new(0) });
+            this.pump_commands(rx);
+            this.watch_state();
+            // A restored queue is already in place, with no change left to announce it.
+            this.art_retries.set(10);
+            this.queue_update();
+            this
+        }
+
+        pub fn shutdown(&self) {}
+
+        fn pump_commands(self: &Rc<Self>, rx: async_channel::Receiver<Command>) {
+            let player = self.player.clone();
+            glib::spawn_future_local(async move {
+                while let Ok(command) = rx.recv().await {
+                    tracing::debug!(?command, "media session command");
+                    match command {
+                        // Play on a stopped player starts the staged track, as with MPRIS.
+                        Command::Play => match player.state().status() {
+                            PlaybackStatus::Stopped => player.toggle_play(),
+                            _ => player.play(),
+                        },
+                        Command::Pause => player.pause(),
+                        Command::Toggle => player.toggle_play(),
+                        Command::Next => player.next(),
+                        Command::Previous => player.previous(),
+                        Command::Stop => player.stop(),
+                        Command::Seek(seconds) => player.seek(seconds),
+                    }
+                }
+            });
+        }
+
+        /// Position ticks are left out: the session extrapolates from the
+        /// last state, so only state changes and seeks go out.
+        fn watch_state(self: &Rc<Self>) {
+            let state = self.player.state();
+            for name in ["status", "title", "artist", "thumbnail-url", "video-id", "duration", "current-index", "queue-length"] {
+                let weak = Rc::downgrade(self);
+                state.connect_notify_local(Some(name), move |_, _| {
+                    if let Some(this) = weak.upgrade() {
+                        if name == "video-id" {
+                            this.art_retries.set(10);
+                        }
+                        this.queue_update();
+                    }
+                });
+            }
+            let weak = Rc::downgrade(self);
+            state.connect_seeked(move |_| {
+                if let Some(this) = weak.upgrade() {
+                    this.queue_update();
+                }
+            });
+        }
+
+        /// A track change touches several properties; the session gets one update.
+        fn queue_update(self: &Rc<Self>) {
+            if self.queued.replace(true) {
+                return;
+            }
+            let weak = Rc::downgrade(self);
+            glib::idle_add_local_once(move || {
+                if let Some(this) = weak.upgrade() {
+                    this.queued.set(false);
+                    this.update();
+                }
+            });
+        }
+
+        fn update(self: &Rc<Self>) {
+            let state = self.player.state();
+            let track = self.player.current_track();
+            let artists = match track.as_ref().map(|t| &t.artists).filter(|a| !a.is_empty()) {
+                Some(list) => list.iter().map(|a| a.name.as_str()).filter(|n| !n.is_empty()).collect::<Vec<_>>().join(", "),
+                None => state.artist(),
+            };
+            let album = track.as_ref().and_then(|t| t.album.as_ref()).map(|a| a.name.clone()).unwrap_or_default();
+            // The cover the player bar loaded, from the disk cache. It can lag the
+            // track change, so a missing file is looked for again shortly.
+            let art = crate::ui::cover::cached_track_art(&state.video_id())
+                .or_else(|| crate::ui::cover::disk_copy(&state.thumbnail_url()))
+                .map(|p| p.to_string_lossy().into_owned())
+                .unwrap_or_default();
+            if art.is_empty() && self.art_retries.get() > 0 {
+                self.art_retries.set(self.art_retries.get() - 1);
+                let weak = Rc::downgrade(self);
+                glib::timeout_add_local_once(std::time::Duration::from_secs(1), move || {
+                    if let Some(this) = weak.upgrade() {
+                        this.queue_update();
+                    }
+                });
+            }
+            let status = match state.status() {
+                // A song waiting to play shows as paused, which Android draws as a full player.
+                PlaybackStatus::Stopped if track.is_some() => 2,
+                PlaybackStatus::Stopped => 0,
+                PlaybackStatus::Playing => 1,
+                PlaybackStatus::Paused => 2,
+                PlaybackStatus::Loading => 3,
+            };
+            let bounds = self.player.bounds();
+            crate::android::media_update(&crate::android::MediaState {
+                title: &state.title(),
+                artist: &artists,
+                album: &album,
+                art: &art,
+                duration_ms: (state.duration().max(0.0) * 1000.0) as i64,
+                status,
+                position_ms: (state.position().max(0.0) * 1000.0) as i64,
+                // Previous also restarts the current track.
+                can_previous: bounds.can_previous || track.is_some(),
+                can_next: bounds.can_next,
+            });
+        }
+    }
+}
+
+#[cfg(not(any(windows, target_os = "android")))]
 mod stub {
     use std::rc::Rc;
 

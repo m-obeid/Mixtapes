@@ -1,0 +1,26 @@
+diff --git a/gtk/gtkrange.c b/gtk/gtkrange.c
+index 4933650..ccf9825 100644
+--- a/gtk/gtkrange.c
++++ b/gtk/gtkrange.c
+@@ -43,6 +43,7 @@
+ #include "gtkorientable.h"
+ #include "gtkprivate.h"
+ #include "gtkscale.h"
++#include "gtkscrollbar.h"
+ #include "gtksnapshot.h"
+ #include "gtktypebuiltins.h"
+ #include "gtkwidgetprivate.h"
+@@ -2051,6 +2052,13 @@ gtk_range_click_gesture_pressed (GtkGestureClick *gesture,
+   if (mouse_location != priv->slider_widget)
+     mouse_location = priv->trough_widget;
+ 
++  /* On a scrollbar touch only drags the slider: a touch on the trough jumped the list as an edge back swipe began. */
++  if (source == GDK_SOURCE_TOUCHSCREEN && mouse_location == priv->trough_widget && GTK_IS_SCROLLBAR (widget))
++    {
++      gtk_gesture_set_state (GTK_GESTURE (gesture), GTK_EVENT_SEQUENCE_DENIED);
++      return;
++    }
++
+   if (mouse_location == priv->slider_widget)
+     {
+       /* Shift-click in the slider = fine adjustment */

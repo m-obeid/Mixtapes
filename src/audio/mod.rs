@@ -39,7 +39,7 @@ const SPECTRUM_INTERVAL_NS: u64 = 33_000_000;
 
 #[derive(Debug)]
 pub enum AudioCommand {
-    /// Tear down the current stream and start `uri`. `auth` rides along for souphttpsrc.
+    /// Tear down the current stream and start `uri`. `auth` rides along for the HTTP source.
     Load { uri: String, generation: u64, auth: Option<HttpAuth> },
     /// Pre-set the next URI for gapless playback under a fresh generation.
     ArmNext { uri: String, generation: u64, auth: Option<HttpAuth> },
@@ -755,7 +755,7 @@ fn cubic_volume(playbin: &gst::Element) -> f64 {
 fn apply_http_auth(source: &gst::Element, auth: Option<&HttpAuth>) {
     let Some(auth) = auth else { return };
     let factory = source.factory().map(|f| f.name().to_string()).unwrap_or_default();
-    if factory != "souphttpsrc" && factory != "curlhttpsrc" {
+    if !matches!(factory.as_str(), "souphttpsrc" | "curlhttpsrc" | "reqwesthttpsrc") {
         return;
     }
     if source.find_property("user-agent").is_some() {
@@ -774,7 +774,8 @@ fn apply_http_auth(source: &gst::Element, auth: Option<&HttpAuth>) {
 /// stream's own bitrate, often below it, while `Range: bytes=0-` comes back
 /// at full speed (#193). souphttpsrc leaves the header off at offset 0 unless
 /// a stop is set, so queue a byte seek with an open-ended stop before the
-/// source starts. Later seeks from the demuxer replace it as usual.
+/// source starts. Later seeks from the demuxer replace it as usual. The
+/// patched reqwesthttpsrc on Android always sends one.
 fn request_range_from_start(source: &gst::Element) {
     if source.factory().is_none_or(|f| f.name() != "souphttpsrc") {
         return;

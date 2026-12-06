@@ -56,6 +56,9 @@ pub enum AppearancePref {
 
 pub struct MainWindow {
     window: adw::ApplicationWindow,
+    /// What Android last heard about back having somewhere to go in the app. Android starts out assuming it does.
+    #[cfg(target_os = "android")]
+    android_back: Cell<bool>,
     toast_overlay: adw::ToastOverlay,
     split_view: adw::OverlaySplitView,
     bottom_sheet: adw::BottomSheet,
@@ -123,6 +126,12 @@ impl MainWindow {
             .default_width(1040)
             .default_height(700)
             .build();
+        #[cfg(target_os = "android")]
+        {
+            crate::android::edge_to_edge(window.upcast_ref());
+            crate::android::reveal_after_first_frame(window.upcast_ref());
+            crate::android::keep_alive_while_playing(ctx.player.state());
+        }
         restore_window_size(&window, &ctx.paths);
         if ctx.demo.is_none() {
             remember_window_size(&window, &ctx.paths);
@@ -141,6 +150,8 @@ impl MainWindow {
         let title_widget = adw::WindowTitle::new(APP_NAME, "");
 
         let header_bar = adw::HeaderBar::new();
+        // edge-top / edge-bottom: padding for system bars on Android, unstyled elsewhere.
+        header_bar.add_css_class("edge-top");
         let back_btn = gtk::Button::builder()
             .icon_name("go-previous-symbolic")
             .visible(false)
@@ -218,7 +229,7 @@ impl MainWindow {
         let cover_view = DesktopCoverView::new(ui.clone());
         let main_stack = SheetStack::new(&content_bin, cover_view.widget());
 
-        let root_content_view = adw::ToolbarView::new();
+        let root_content_view = adw::ToolbarView::builder().css_classes(["edge-bottom"]).build();
         root_content_view.add_top_bar(&header_bar);
         root_content_view.add_top_bar(&search_bar);
         root_content_view.set_content(Some(&main_stack));
@@ -254,10 +265,11 @@ impl MainWindow {
             .build();
         let sheet_bottom_bar = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
-            .css_classes(["sheet-bottom-bar"])
+            .css_classes(["sheet-bottom-bar", "edge-bottom"])
             .build();
         let expanded_player = ExpandedPlayer::new(ui.clone());
         expanded_player.widget().add_css_class("player-drawer");
+        expanded_player.widget().add_css_class("edge-bottom");
         expanded_player.widget().set_vexpand(true);
 
         // -- player bar --------------------------------------------------
@@ -331,6 +343,8 @@ impl MainWindow {
             split_view,
             bottom_sheet,
             main_stack,
+            #[cfg(target_os = "android")]
+            android_back: Cell::new(true),
             view_stack,
             back_btn,
             search_bar,
@@ -400,6 +414,9 @@ impl MainWindow {
         this.install_key_controller();
         #[cfg(target_os = "macos")]
         this.install_swipe_back();
+        #[cfg(target_os = "android")]
+        this.install_android_back();
+        #[cfg(not(target_os = "android"))]
         install_close_handler(&this.window, ctx);
         this.install_network_state();
         this.sync_player_bar_visibility();
@@ -880,8 +897,11 @@ impl MainWindow {
             if let Some(w) = weak.upgrade() {
                 // A drag opens and closes the sheet too, so the chevron follows from here.
                 w.player_bar.set_expanded(open);
+                w.sync_bottom_edge();
                 w.sync_player_bar_visibility();
                 w.update_back_button();
+                #[cfg(target_os = "android")]
+                w.sync_android_back();
             }
         });
     }
@@ -915,6 +935,116 @@ impl MainWindow {
         }
         self.player_bar.set_expanded(true);
         self.bottom_sheet.set_open(true);
+    }
+
+    /// Android's back gesture steps back through what is open, then leaves for the home screen with the window
+    /// intact: closing it first showed an empty grey window as the app left. On a pushed page the page follows the
+    /// gesture, as Android's predictive back previews it.
+    #[cfg(target_os = "android")]
+    fn install_android_back(self: &Rc<Self>) {
+        // Without the native hook, back still arrives as a close request.
+        let weak = Rc::downgrade(self);
+        self.window.connect_close_request(move |_| {
+            if let Some(w) = weak.upgrade() {
+                w.android_back_press();
+            }
+            glib::Propagation::Stop
+        });
+        let events = crate::android::back_events();
+        let weak = Rc::downgrade(self);
+        glib::spawn_future_local(async move {
+            // The navigation view a swipe runs on, from start to its end.
+            let mut swiping: Option<crate::android::BackTarget> = None;
+            while let Ok((phase, progress)) = events.recv().await {
+                let Some(w) = weak.upgrade() else { break };
+                let progress = f64::from(progress);
+                match phase {
+                    0 => swiping = w.swipe_back_target().filter(|target| target.drive(0, progress)),
+                    1 => {
+                        if let Some(target) = &swiping {
+                            target.drive(1, progress);
+                        }
+                    }
+                    2 => {
+                        if let Some(target) = swiping.take() {
+                            target.drive(2, progress);
+                        }
+                    }
+                    // A swipe something else ended still owes the release its step back.
+                    _ => match swiping.take() {
+                        Some(target) if target.drive(3, progress) => {}
+                        _ => w.android_back_press(),
+                    },
+                }
+            }
+        });
+        let sync = {
+            let weak = Rc::downgrade(self);
+            move || {
+                if let Some(w) = weak.upgrade() {
+                    w.sync_android_back();
+                }
+            }
+        };
+        let s = sync.clone();
+        self.window.connect_notify_local(Some("visible-dialog"), move |_, _| s());
+        let s = sync.clone();
+        self.search_bar.connect_notify_local(Some("search-mode-enabled"), move |_, _| s());
+        let s = sync.clone();
+        self.bottom_sheet.connect_notify_local(Some("open"), move |_, _| s());
+        let s = sync.clone();
+        self.back_btn.connect_notify_local(Some("visible"), move |_, _| s());
+        sync();
+    }
+
+    /// What back does without a gesture to follow: the innermost open thing closes.
+    #[cfg(target_os = "android")]
+    fn android_back_press(&self) {
+        if let Some(dialog) = self.window.visible_dialog() {
+            dialog.close();
+        } else if self.search_bar.is_search_mode() {
+            self.search_bar.set_search_mode(false);
+        } else if self.bottom_sheet.is_open() || self.main_stack.is_open() {
+            self.dismiss_player();
+        } else if self.back_btn.is_visible() {
+            self.on_back_clicked();
+        } else {
+            crate::android::move_to_back();
+        }
+    }
+
+    /// What a back gesture would move, in the order a back press closes things. Search and the desktop cover
+    /// view have no gesture to follow and close on release.
+    #[cfg(target_os = "android")]
+    fn swipe_back_target(&self) -> Option<crate::android::BackTarget> {
+        use crate::android::BackTarget;
+        if let Some(dialog) = self.window.visible_dialog() {
+            return crate::android::dialog_sheet(&dialog).map(BackTarget::Sheet);
+        }
+        if self.search_bar.is_search_mode() {
+            return None;
+        }
+        if self.bottom_sheet.is_open() {
+            return Some(BackTarget::Sheet(self.bottom_sheet.clone()));
+        }
+        if self.main_stack.is_open() || !self.back_btn.is_visible() {
+            return None;
+        }
+        self.active_nav().map(BackTarget::Page)
+    }
+
+    /// Tell Android whether back has somewhere to go in the app. Without it, Android takes the gesture and plays
+    /// its predictive back-to-home animation.
+    #[cfg(target_os = "android")]
+    fn sync_android_back(&self) {
+        let can_go_back = self.window.visible_dialog().is_some()
+            || self.search_bar.is_search_mode()
+            || self.bottom_sheet.is_open()
+            || self.main_stack.is_open()
+            || self.back_btn.is_visible();
+        if self.android_back.replace(can_go_back) != can_go_back {
+            crate::android::set_back_handled(can_go_back);
+        }
     }
 
     fn dismiss_player(&self) {
@@ -1925,6 +2055,7 @@ impl MainWindow {
         self.sheet_bottom_bar.append(&self.view_switcher_bar);
         self.bottom_sheet
             .set_bottom_bar(Some(&self.sheet_bottom_bar));
+        self.sync_bottom_edge();
         self.bottom_sheet.set_reveal_bottom_bar(true);
         self.bottom_sheet
             .set_can_open(self.ui.player.state().queue_length() > 0);
@@ -1943,6 +2074,18 @@ impl MainWindow {
         self.sheet_bottom_bar.remove(&self.view_switcher_bar);
         self.player_bar_slot.append(&self.player_bar_revealer);
         self.root_content_view.add_bottom_bar(&self.view_switcher_bar);
+        self.sync_bottom_edge();
+    }
+
+    /// Which bar keeps clear of Android's navigation bar: the sheet's bar on
+    /// phones, the cover view's while it is open, the window's otherwise.
+    fn sync_bottom_edge(&self) {
+        let root_edge = self.bottom_sheet.bottom_bar().is_none() && !self.main_stack.is_open();
+        if root_edge {
+            self.root_content_view.add_css_class("edge-bottom");
+        } else {
+            self.root_content_view.remove_css_class("edge-bottom");
+        }
     }
 
     // -- state, keys ------------------------------------------------------
@@ -3077,6 +3220,7 @@ fn remember_window_size(window: &adw::ApplicationWindow, paths: &Paths) {
 }
 
 /// Hide instead of quitting while something is queued, unless background play is off.
+#[cfg(not(target_os = "android"))]
 fn install_close_handler(window: &adw::ApplicationWindow, ctx: &Rc<App>) {
     let state = ctx.player.state().clone();
     let paths = ctx.paths.clone();

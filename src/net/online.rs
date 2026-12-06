@@ -24,7 +24,17 @@ const PROBE_HOST: (&str, u16) = ("music.youtube.com", 443);
 
 /// Whether music.youtube.com answers a TCP connect. Runs on tokio.
 pub async fn reachable() -> bool {
-    matches!(tokio::time::timeout(PROBE_TIMEOUT, tokio::net::TcpStream::connect(PROBE_HOST)).await, Ok(Ok(_)))
+    match tokio::time::timeout(PROBE_TIMEOUT, tokio::net::TcpStream::connect(PROBE_HOST)).await {
+        Ok(Ok(_)) => true,
+        Ok(Err(err)) => {
+            tracing::debug!(%err, "connectivity probe failed");
+            false
+        }
+        Err(_) => {
+            tracing::debug!("connectivity probe timed out");
+            false
+        }
+    }
 }
 
 type Listener = Rc<dyn Fn(bool)>;

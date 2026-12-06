@@ -59,7 +59,7 @@ impl QueuePanel {
 
         // -- header ------------------------------------------------------
         let header_bar = adw::HeaderBar::builder()
-            .css_classes(["flat"])
+            .css_classes(["flat", "edge-top"])
             .show_start_title_buttons(false)
             .show_end_title_buttons(false)
             .build();

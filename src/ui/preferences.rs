@@ -1080,10 +1080,26 @@ fn scrobbler_group(win: &Rc<MainWindow>, ctx: &Rc<App>, dialog: &adw::Preference
 /// Move existing downloads into the layout just chosen, and say how it went.
 /// `deferred` is the whole toast for when downloads are still running.
 fn choose_download_folder(win: &Rc<MainWindow>, ctx: &Rc<App>) {
+    // Android keeps shared storage closed to apps without "All files access".
+    #[cfg(target_os = "android")]
+    if !crate::android::all_files_access() {
+        win.add_toast(&tr!("Allow access to all files, then choose the folder again"));
+        return;
+    }
     let dialog = gtk::FileDialog::builder().title(tr!("Choose Download Folder")).build();
+    #[cfg(target_os = "android")]
+    dialog.set_initial_folder(Some(&gtk::gio::File::for_path("/storage/emulated/0")));
     let (win_c, ctx) = (win.clone(), ctx.clone());
     dialog.select_folder(Some(win.window()), None::<&gtk::gio::Cancellable>, move |picked| {
-        let Some(folder) = picked.ok().and_then(|file| file.path()) else { return };
+        let Ok(file) = picked else { return };
+        #[cfg(target_os = "android")]
+        let Some(folder) = crate::android::picked_folder(&file) else {
+            win_c.add_toast(&tr!("Choose a folder on the phone's storage or SD card"));
+            return;
+        };
+        #[cfg(not(target_os = "android"))]
+        let Some(folder) = file.path() else { return };
+        tracing::info!(?folder, uri = %file.uri(), "download folder picked");
         if folder != ctx.paths.music_dir() {
             ask_moving_downloads(&win_c, &ctx, folder);
         }

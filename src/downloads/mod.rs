@@ -446,7 +446,10 @@ impl Downloads {
 
     async fn fetch_into(&self, scratch: &Path, video_id: &str, source: &str, details: &Details, run: &Run, target: &Path) -> Result<PathBuf, String> {
         std::fs::create_dir_all(scratch).map_err(|err| format!("scratch: {err}"))?;
+        #[cfg(not(target_os = "android"))]
         self.run_ytdlp(scratch, video_id, source, run).await?;
+        #[cfg(target_os = "android")]
+        self.fetch_direct(scratch, video_id, source, run).await?;
 
         let produced = std::fs::read_dir(scratch)
             .map_err(|err| format!("scratch: {err}"))?
@@ -489,7 +492,79 @@ impl Downloads {
         }
     }
 
+    /// Android has no yt-dlp. The stream the player would play is fetched
+    /// directly, in ranged chunks since googlevideo throttles a request
+    /// without a Range header (#193). Opus comes in WebM, which no tag
+    /// writer here handles, so GStreamer moves it into Ogg as audio.opus,
+    /// without re-encoding. AAC is saved as it comes, as audio.m4a. Other
+    /// formats in the preference would need an encoder, so those fall back
+    /// to whichever of the two the stream is.
+    #[cfg(target_os = "android")]
+    async fn fetch_direct(&self, scratch: &Path, video_id: &str, source: &str, run: &Run) -> Result<(), String> {
+        use tokio::io::AsyncWriteExt;
+        const CHUNK: u64 = 4 << 20;
+        let info = self
+            .net
+            .resolver()
+            .resolve(crate::model::VideoId(source.to_owned()), run.auth.clone())
+            .await
+            .map_err(|err| format!("resolve: {err}"))?;
+        let ext = match info.ext.as_deref() {
+            Some(ext @ ("webm" | "m4a")) if info.uri.starts_with("https://") && !info.uri.contains("hls_playlist") => ext,
+            _ => return Err("no direct audio stream".to_owned()),
+        };
+        let raw = scratch.join(format!("stream.{ext}"));
+        let mut file = tokio::fs::File::create(&raw).await.map_err(|err| format!("scratch: {err}"))?;
+        let http = self.net.client().http().clone();
+        let (mut offset, mut total) = (0u64, None::<u64>);
+        loop {
+            let mut request = http.get(&info.uri).header(reqwest::header::RANGE, format!("bytes={offset}-{}", offset + CHUNK - 1));
+            if let Some(auth) = &run.auth {
+                request = request.header(reqwest::header::USER_AGENT, &auth.user_agent);
+            }
+            let response = request.send().await.map_err(|err| format!("download: {err}"))?;
+            let status = response.status();
+            if !status.is_success() {
+                return Err(format!("download: HTTP {status}"));
+            }
+            // "bytes 0-4194303/3350747": the size after the slash.
+            if total.is_none() {
+                total = response
+                    .headers()
+                    .get(reqwest::header::CONTENT_RANGE)
+                    .and_then(|v| v.to_str().ok())
+                    .and_then(|v| v.rsplit('/').next())
+                    .and_then(|v| v.parse().ok());
+            }
+            let bytes = response.bytes().await.map_err(|err| format!("download: {err}"))?;
+            file.write_all(&bytes).await.map_err(|err| format!("scratch: {err}"))?;
+            offset += bytes.len() as u64;
+            if let Some(total) = total.filter(|t| *t > 0) {
+                self.emit(Event::Progress { video_id: video_id.to_owned(), fraction: offset as f64 / total as f64 });
+            }
+            // A server that ignores the range sends the whole file at once.
+            let done = match total {
+                Some(total) => offset >= total,
+                None => status != reqwest::StatusCode::PARTIAL_CONTENT || (bytes.len() as u64) < CHUNK,
+            };
+            if done || bytes.is_empty() {
+                break;
+            }
+        }
+        file.flush().await.map_err(|err| format!("scratch: {err}"))?;
+        drop(file);
+        if ext == "m4a" {
+            return std::fs::rename(&raw, scratch.join("audio.m4a")).map_err(|err| format!("scratch: {err}"));
+        }
+        let out = scratch.join("audio.opus");
+        let (from, to) = (raw.clone(), out.clone());
+        tokio::task::spawn_blocking(move || remux_webm_to_ogg(&from, &to)).await.map_err(|err| format!("remux: {err}"))??;
+        let _ = std::fs::remove_file(&raw);
+        Ok(())
+    }
+
     /// `source` is the id yt-dlp fetches, `video_id` the one the row is known by.
+    #[cfg_attr(target_os = "android", allow(dead_code))]
     async fn run_ytdlp(&self, scratch: &Path, video_id: &str, source: &str, run: &Run) -> Result<(), String> {
         let mut command = helper_command(&self.binary);
         // Same token the resolver needs: an uploaded song is served to the
@@ -829,6 +904,31 @@ fn join_artists(track: &Track) -> String {
 /// Local time, the format Python wrote into downloaded_at.
 pub(crate) fn timestamp() -> String {
     glib::DateTime::now_local().ok().and_then(|t| t.format("%Y-%m-%dT%H:%M:%S").ok()).map(|s| s.to_string()).unwrap_or_default()
+}
+
+/// Move the Opus packets of a WebM file into an Ogg file, unchanged.
+#[cfg(target_os = "android")]
+fn remux_webm_to_ogg(from: &Path, to: &Path) -> Result<(), String> {
+    use gst::prelude::*;
+    let pipeline = gst::parse::launch("filesrc name=src ! matroskademux ! opusparse ! oggmux ! filesink name=sink")
+        .map_err(|err| format!("remux: {err}"))?
+        .downcast::<gst::Pipeline>()
+        .map_err(|_| "remux: not a pipeline".to_owned())?;
+    let set = |name: &str, path: &Path| pipeline.by_name(name).map(|e| e.set_property("location", path.to_string_lossy().as_ref()));
+    set("src", from).ok_or("remux: no source")?;
+    set("sink", to).ok_or("remux: no sink")?;
+    pipeline.set_state(gst::State::Playing).map_err(|err| format!("remux: {err}"))?;
+    let bus = pipeline.bus().ok_or("remux: no bus")?;
+    let result = match bus.timed_pop_filtered(gst::ClockTime::from_seconds(120), &[gst::MessageType::Eos, gst::MessageType::Error]) {
+        Some(message) => match message.view() {
+            gst::MessageView::Eos(_) => Ok(()),
+            gst::MessageView::Error(err) => Err(format!("remux: {}", err.error())),
+            _ => Err("remux: stopped".to_owned()),
+        },
+        None => Err("remux: timed out".to_owned()),
+    };
+    let _ = pipeline.set_state(gst::State::Null);
+    result
 }
 
 /// yt-dlp progress lines, as asked for by the progress template.

@@ -1331,6 +1331,11 @@ impl Player {
                     self.net
                         .spawn(async move { resolver.invalidate(&vid).await });
                     let retries = self.retries.get();
+                    // The retry picks the song up where the stream broke, not at 0:00.
+                    let position = self.state.position();
+                    if self.resume.borrow().is_none() && position > 1.0 {
+                        self.resume.replace(Some((track.video_id.0.clone(), position)));
+                    }
                     self.load_current();
                     self.retries.set(retries);
                 } else {

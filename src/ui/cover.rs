@@ -78,6 +78,7 @@ pub async fn track_art(net: &NetHandle, video_id: &str) -> Option<PathBuf> {
 }
 
 /// The address to draw for a track: its downloaded cover when there is one, else `url`.
+#[cfg_attr(target_os = "android", allow(dead_code))]
 pub async fn track_cover_address(net: &NetHandle, video_id: &str, url: &str) -> String {
     match track_art(net, video_id).await {
         Some(path) => path.to_string_lossy().into_owned(),

@@ -20,10 +20,11 @@ pub mod offline;
 pub mod online;
 pub mod player_endpoint;
 pub mod playlists;
-#[cfg(not(windows))]
+#[cfg(not(any(windows, target_os = "android")))]
 pub mod potoken;
-// Windows has no prebuilt V8 for its GNU target. The bundled program mints tokens there.
-#[cfg(windows)]
+// Windows and Android have no prebuilt V8. The bundled program mints tokens on
+// Windows; Android has none yet, so uploaded songs do not play there.
+#[cfg(any(windows, target_os = "android"))]
 #[path = "potoken_cli.rs"]
 pub mod potoken;
 pub mod search;

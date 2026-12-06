@@ -73,6 +73,12 @@ impl Paths {
         if let Some(dir) = &self.music_override {
             return dir.clone();
         }
+        // HOME is /data, which apps cannot write. GLib's data dir sits in the
+        // app's own folder on shared storage, so Music goes beside it.
+        #[cfg(target_os = "android")]
+        if let Some(files) = glib::user_data_dir().parent() {
+            return files.join("Music/Mixtapes");
+        }
         glib::user_special_dir(glib::UserDirectory::Music).unwrap_or_else(|| glib::home_dir().join("Music")).join("Mixtapes")
     }
 

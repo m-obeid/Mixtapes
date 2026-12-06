@@ -263,6 +263,8 @@ impl DesktopCoverView {
             .margin_top(8)
             .margin_bottom(19)
             .build();
+        // Room for Android's navigation bar. The window's own bottom padding steps aside while this view is open.
+        bottom_row.add_css_class("edge-bottom");
         bottom_row.set_center_widget(Some(&toggle_nav));
         bottom_row.set_end_widget(Some(&end_buttons));
         toolbar.add_bottom_bar(&bottom_row);

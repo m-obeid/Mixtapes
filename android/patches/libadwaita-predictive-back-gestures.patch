@@ -1,0 +1,161 @@
+diff --git a/src/adw-bottom-sheet.c b/src/adw-bottom-sheet.c
+index 6977c6b..34739a4 100644
+--- a/src/adw-bottom-sheet.c
++++ b/src/adw-bottom-sheet.c
+@@ -1443,6 +1443,61 @@ adw_bottom_sheet_swipeable_init (AdwSwipeableInterface *iface)
+   iface->get_swipe_area = adw_bottom_sheet_get_swipe_area;
+ }
+ 
++/**
++ * adw_bottom_sheet_drive_back_gesture:
++ * @self: a bottom sheet
++ * @phase: 0 to begin, 1 to update, 2 to cancel, 3 to commit
++ * @progress: how far the gesture went, from 0 to 1
++ *
++ * Lowers an open sheet along a gesture the sheet does not see itself, such
++ * as Android's predictive back, and closes it on commit. It takes the path of
++ * the sheet's own drag.
++ *
++ * Returns: for phase 0, whether a drag began; otherwise whether one was running
++ */
++gboolean
++adw_bottom_sheet_drive_back_gesture (AdwBottomSheet *self,
++                                     int             phase,
++                                     double          progress)
++{
++  g_return_val_if_fail (ADW_IS_BOTTOM_SHEET (self), FALSE);
++
++  switch (phase) {
++  case 0:
++    if (self->swipe_active)
++      return FALSE;
++    /* The view's own tracker sees the same touch and ended the swipe early. */
++    g_signal_handlers_block_matched (self->swipe_tracker, G_SIGNAL_MATCH_DATA, 0, 0, NULL, NULL, self);
++    g_object_set_data (G_OBJECT (self), "adw-driven-back", GINT_TO_POINTER (TRUE));
++    prepare_cb (self->swipe_tracker, ADW_NAVIGATION_DIRECTION_BACK, self);
++    begin_swipe_cb (self->swipe_tracker, self);
++    if (!self->swipe_active) {
++      g_object_set_data (G_OBJECT (self), "adw-driven-back", NULL);
++      g_signal_handlers_unblock_matched (self->swipe_tracker, G_SIGNAL_MATCH_DATA, 0, 0, NULL, NULL, self);
++      return FALSE;
++    }
++    update_swipe_cb (self->swipe_tracker, 1 - CLAMP (progress, 0, 1), self);
++    return TRUE;
++  case 1:
++    if (!self->swipe_active)
++      return FALSE;
++    update_swipe_cb (self->swipe_tracker, 1 - CLAMP (progress, 0, 1), self);
++    return TRUE;
++  case 2:
++  case 3: {
++    gboolean active = self->swipe_active;
++
++    if (active)
++      end_swipe_cb (self->swipe_tracker, 0, phase == 3 ? 0 : 1, self);
++    if (g_object_steal_data (G_OBJECT (self), "adw-driven-back"))
++      g_signal_handlers_unblock_matched (self->swipe_tracker, G_SIGNAL_MATCH_DATA, 0, 0, NULL, NULL, self);
++    return active;
++  }
++  default:
++    return FALSE;
++  }
++}
++
+ /**
+  * adw_bottom_sheet_new:
+  *
+diff --git a/src/adw-bottom-sheet.h b/src/adw-bottom-sheet.h
+index 63e506b..c22b2c2 100644
+--- a/src/adw-bottom-sheet.h
++++ b/src/adw-bottom-sheet.h
+@@ -97,4 +97,9 @@ ADW_AVAILABLE_IN_1_7
+ void     adw_bottom_sheet_set_reveal_bottom_bar (AdwBottomSheet *self,
+                                                  gboolean        reveal);
+ 
++ADW_AVAILABLE_IN_1_6
++gboolean adw_bottom_sheet_drive_back_gesture (AdwBottomSheet *self,
++                                             int             phase,
++                                             double          progress);
++
+ G_END_DECLS
+diff --git a/src/adw-navigation-view.c b/src/adw-navigation-view.c
+index 232f0a6..4b72a81 100644
+--- a/src/adw-navigation-view.c
++++ b/src/adw-navigation-view.c
+@@ -2846,6 +2846,60 @@ adw_navigation_view_push_by_tag (AdwNavigationView *self,
+   push_to_stack (self, page, self->animate_transitions, 0, TRUE);
+ }
+ 
++/**
++ * adw_navigation_view_drive_back_gesture:
++ * @self: a navigation view
++ * @phase: 0 to begin, 1 to update, 2 to cancel, 3 to commit
++ * @progress: how far the gesture went, from 0 to 1
++ *
++ * Plays a back swipe from a gesture the view does not see itself, such as
++ * Android's predictive back. It takes the path of the view's own swipe.
++ *
++ * Returns: for phase 0, whether a swipe began; otherwise whether one was running
++ */
++gboolean
++adw_navigation_view_drive_back_gesture (AdwNavigationView *self,
++                                        int                phase,
++                                        double             progress)
++{
++  g_return_val_if_fail (ADW_IS_NAVIGATION_VIEW (self), FALSE);
++
++  switch (phase) {
++  case 0:
++    if (self->gesture_active)
++      return FALSE;
++    /* The view's own tracker sees the same touch and ended the swipe early. */
++    g_signal_handlers_block_matched (self->swipe_tracker, G_SIGNAL_MATCH_DATA, 0, 0, NULL, NULL, self);
++    g_object_set_data (G_OBJECT (self), "adw-driven-back", GINT_TO_POINTER (TRUE));
++    prepare_cb (self->swipe_tracker, ADW_NAVIGATION_DIRECTION_BACK, self);
++    begin_swipe_cb (self->swipe_tracker, self);
++    if (!self->gesture_active) {
++      g_object_set_data (G_OBJECT (self), "adw-driven-back", NULL);
++      g_signal_handlers_unblock_matched (self->swipe_tracker, G_SIGNAL_MATCH_DATA, 0, 0, NULL, NULL, self);
++      return FALSE;
++    }
++    update_swipe_cb (self->swipe_tracker, -CLAMP (progress, 0, 1), self);
++    return TRUE;
++  case 1:
++    if (!self->gesture_active)
++      return FALSE;
++    update_swipe_cb (self->swipe_tracker, -CLAMP (progress, 0, 1), self);
++    return TRUE;
++  case 2:
++  case 3: {
++    gboolean active = self->gesture_active;
++
++    if (active)
++      end_swipe_cb (self->swipe_tracker, 0, phase == 3 ? -1 : 0, self);
++    if (g_object_steal_data (G_OBJECT (self), "adw-driven-back"))
++      g_signal_handlers_unblock_matched (self->swipe_tracker, G_SIGNAL_MATCH_DATA, 0, 0, NULL, NULL, self);
++    return active;
++  }
++  default:
++    return FALSE;
++  }
++}
++
+ /**
+  * adw_navigation_view_pop:
+  * @self: a navigation view
+diff --git a/src/adw-navigation-view.h b/src/adw-navigation-view.h
+index 6d14386..e21f5b6 100644
+--- a/src/adw-navigation-view.h
++++ b/src/adw-navigation-view.h
+@@ -139,6 +139,11 @@ void adw_navigation_view_push_by_tag (AdwNavigationView *self,
+ ADW_AVAILABLE_IN_1_4
+ gboolean adw_navigation_view_pop (AdwNavigationView *self);
+ 
++ADW_AVAILABLE_IN_1_4
++gboolean adw_navigation_view_drive_back_gesture (AdwNavigationView *self,
++                                                int                phase,
++                                                double             progress);
++
+ ADW_AVAILABLE_IN_1_4
+ gboolean adw_navigation_view_pop_to_page (AdwNavigationView *self,
+                                           AdwNavigationPage *page);

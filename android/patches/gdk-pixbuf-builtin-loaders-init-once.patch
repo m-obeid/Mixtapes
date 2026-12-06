@@ -1,0 +1,19 @@
+--- a/gdk-pixbuf/gdk-pixbuf-io.c	2026-12-05 18:58:05.482068322 +0100
++++ b/gdk-pixbuf/gdk-pixbuf-io.c	2026-12-05 18:58:05.495256995 +0100
+@@ -175,8 +175,15 @@
+ {
+         G_LOCK (init_lock);
+         if (file_formats == NULL ||
+-            !file_formats_inited)
++            !file_formats_inited) {
+                 file_formats_inited = gdk_pixbuf_io_init ();
++                /* Builtin-only builds, such as Android's, have no
++                 * loaders.cache, so the init reports failure. Without
++                 * this it ran again on every call, prepending the builtin
++                 * modules each time while other threads walked the list. */
++                if (file_formats != NULL)
++                        file_formats_inited = TRUE;
++        }
+         G_UNLOCK (init_lock);
+         
+         return file_formats;

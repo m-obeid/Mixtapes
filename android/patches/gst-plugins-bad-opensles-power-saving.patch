@@ -1,0 +1,27 @@
+--- a/sys/opensles/openslesringbuffer.c
++++ b/sys/opensles/openslesringbuffer.c
+@@ -440,6 +440,24 @@
+     }
+   }
+ 
++  /* Ask for the power-saving path. Android then plays through its deep
++   * buffer output like music apps do, which is where vendors put their
++   * speaker tuning, instead of the low-latency mixer. */
++  {
++    SLAndroidConfigurationItf perf_config;
++    SLuint32 mode = SL_ANDROID_PERFORMANCE_POWER_SAVING;
++
++    result = (*thiz->playerObject)->GetInterface (thiz->playerObject,
++        SL_IID_ANDROIDCONFIGURATION, &perf_config);
++    if (result == SL_RESULT_SUCCESS) {
++      result = (*perf_config)->SetConfiguration (perf_config,
++          SL_ANDROID_KEY_PERFORMANCE_MODE, &mode, sizeof (mode));
++      if (result != SL_RESULT_SUCCESS)
++        GST_WARNING_OBJECT (thiz, "Failed to set performance mode (0x%08x)",
++            (guint32) result);
++    }
++  }
++
+   /* Realize the player object */
+   result =
+       (*thiz->playerObject)->Realize (thiz->playerObject, SL_BOOLEAN_FALSE);

@@ -1,0 +1,19 @@
+diff --git a/gdk-pixbuf/io-android-utils.c b/gdk-pixbuf/io-android-utils.c
+index 8d6ea02..a99e6d5 100644
+--- a/gdk-pixbuf/io-android-utils.c
++++ b/gdk-pixbuf/io-android-utils.c
+@@ -486,9 +486,13 @@ gdk_pixbuf__android_image_stop_load (gpointer data, GError **error)
+   gint32 width,height,set_width,set_height;
+   GdkPixbuf *pixbuf;
+   GdkPixbufAndroidLoaderContext *context = (GdkPixbufAndroidLoaderContext *)data;
++  /* free_to_bytes frees the GByteArray itself; read the data through the GBytes. */
+   GBytes *imgdata = g_byte_array_free_to_bytes (context->buffer);
++  gsize imgdata_len;
++  gconstpointer imgdata_ptr = g_bytes_get_data (imgdata, &imgdata_len);
++  context->buffer = NULL;
+ 
+-  rc = AImageDecoder_createFromBuffer (context->buffer->data, context->buffer->len, &decoder);
++  rc = AImageDecoder_createFromBuffer (imgdata_ptr, imgdata_len, &decoder);
+   if (gdk_pixbuf__android_check_error (rc, error))
+     {
+       g_bytes_unref (imgdata);

@@ -62,15 +62,17 @@ pinyin = { version = "0.11", default-features = false, features = ["with_tone"] 
 # Cover decode and PNG encode for ui/cover_effects.rs, what PIL did. 0.25.9 is the newest release on rust-version 1.85.
 image = { version = "0.25.9", default-features = false, features = ["jpeg", "png", "webp"] }
 
-[target.'cfg(not(any(windows, target_os = "macos")))'.dependencies]
+[target.'cfg(not(any(windows, target_os = "macos", target_os = "android")))'.dependencies]
 # Embedded sign-in page, like ui/login_webview.py. WebKitGTK 6.0 (GNOME 48 runtime ships 2.48).
 # Windows and macOS have no WebKitGTK; their sign-in windows are WebView2 and WKWebView.
 webkit6 = { version = "0.6", features = ["v2_44"] }
 
-[target.'cfg(not(windows))'.dependencies]
+[target.'cfg(not(any(windows, target_os = "android")))'.dependencies]
 # BotGuard in an embedded V8, for the PO tokens uploaded songs need. V8 has no
-# prebuilt library for windows-gnu, so Windows runs the bundled program instead.
+# prebuilt library for windows-gnu or Android, so those builds go without.
 rustypipe-botguard = "0.1.2"
+
+[target.'cfg(not(windows))'.dependencies]
 # mallopt, setrlimit and pathconf. See bootstrap.rs and downloads/naming.rs.
 libc = "0.2"
 
@@ -113,6 +115,17 @@ objc2-core-text = { version = "0.3", default-features = false, features = ["std"
 objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSApplication", "NSImage", "NSResponder", "NSView", "NSWindow"] }
 objc2-media-player = { version = "0.3", default-features = false, features = ["std", "block2", "objc2-app-kit", "objc2-core-foundation", "MPMediaItem", "MPMediaEntity", "MPNowPlayingInfoCenter", "MPRemoteCommand", "MPRemoteCommandCenter", "MPRemoteCommandEvent"] }
 
+[target.'cfg(target_os = "android")'.dependencies]
+# Android has no SQLite library for apps to link.
+rusqlite = { version = "0.40", features = ["bundled"] }
+# Nor OpenSSL, which ytmusicapi and rustypipe-botguard reach through reqwest 0.12's default TLS.
+openssl = { version = "0.10", features = ["vendored"] }
+# HTTPS for playbin: souphttpsrc would need libsoup and glib-networking.
+gst-plugin-reqwest = "0.15"
+# reqwest's TLS asks Android's own verifier, which needs the JVM handed over.
+rustls-platform-verifier = "0.7"
+jni = { version = "0.22", default-features = false }
+
 [target.'cfg(target_os = "linux")'.dependencies]
 # MPRIS D-Bus interface. Wired in when player/mpris.py is ported.
 mpris-server = { version = "0.10", features = ["tokio"] }
@@ -140,3 +153,7 @@ strip = "debuginfo"
 
 [dev-dependencies]
 tempfile = "3.27.0"
+
+[patch.crates-io]
+# Android only: fixes to reqwesthttpsrc, see android/vendor/README.md.
+gst-plugin-reqwest = { path = "android/vendor/gst-plugin-reqwest" }

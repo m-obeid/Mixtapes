@@ -13,6 +13,8 @@
 #[macro_use]
 mod i18n;
 
+#[cfg(target_os = "android")]
+mod android;
 mod audio;
 mod bootstrap;
 mod demo;
@@ -112,6 +114,11 @@ fn main() -> glib::ExitCode {
     if let Err(err) = gst::init() {
         eprintln!("GStreamer init failed: {err}");
         return glib::ExitCode::FAILURE;
+    }
+    #[cfg(target_os = "android")]
+    {
+        android::load_gst_plugins();
+        android::register_gst_plugins();
     }
 
     // Network runtime. Worker threads only run reqwest, yt-dlp subprocesses and file IO.

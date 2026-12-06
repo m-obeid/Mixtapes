@@ -6,23 +6,26 @@
 //! the app follows. The Python app also offered browser.json and pasted
 //! headers; those tabs are gone.
 
-use std::cell::{Cell, RefCell};
-#[cfg(not(any(windows, target_os = "macos")))]
+#[cfg(not(target_os = "android"))]
+use std::cell::Cell;
+use std::cell::RefCell;
+#[cfg(not(any(windows, target_os = "macos", target_os = "android")))]
 use std::collections::BTreeMap;
 use std::rc::Rc;
 
 use adw::prelude::*;
 use gtk::glib;
-#[cfg(not(any(windows, target_os = "macos")))]
+#[cfg(not(any(windows, target_os = "macos", target_os = "android")))]
 use webkit6::prelude::*;
 
 use crate::ui::context::UiContext;
 
+#[cfg_attr(target_os = "android", allow(dead_code))]
 const LOGIN_URL: &str = "https://accounts.google.com/ServiceLogin?ltmpl=music&service=youtube&uilel=3&passive=true&continue=https%3A%2F%2Fmusic.youtube.com%2Flibrary";
-#[cfg_attr(any(windows, target_os = "macos"), allow(dead_code))]
+#[cfg_attr(any(windows, target_os = "macos", target_os = "android"), allow(dead_code))]
 const BROWSER_UA: &str = "Mozilla/5.0 (X11; Linux x86_64; rv:147.0) Gecko/20100101 Firefox/147.0";
 
-#[cfg(not(any(windows, target_os = "macos")))]
+#[cfg(not(any(windows, target_os = "macos", target_os = "android")))]
 pub struct LoginDialog {
     window: adw::Window,
     webview: webkit6::WebView,
@@ -33,7 +36,7 @@ pub struct LoginDialog {
     on_success: RefCell<Option<Rc<dyn Fn()>>>,
 }
 
-#[cfg(not(any(windows, target_os = "macos")))]
+#[cfg(not(any(windows, target_os = "macos", target_os = "android")))]
 impl LoginDialog {
     pub fn new(ctx: Rc<UiContext>, parent: &impl IsA<gtk::Window>) -> Rc<Self> {
         let window = adw::Window::builder()
@@ -559,6 +562,100 @@ fn native_parent(window: &adw::Window) -> Option<NativeParent> {
     // SAFETY: GTK keeps the NSWindow alive while the surface exists.
     let view = unsafe { ns_window.as_ref() }?.contentView()?;
     std::ptr::NonNull::new(objc2::rc::Retained::as_ptr(&view).cast_mut().cast()).map(NativeParent)
+}
+
+/// Android runs the same page in a system WebView, in an activity of its
+/// own over the app (LoginActivity.java). It hands back the cookies once
+/// music.youtube.com has loaded with a SAPISID cookie.
+#[cfg(target_os = "android")]
+pub struct LoginDialog {
+    me: std::rc::Weak<Self>,
+    ctx: Rc<UiContext>,
+    parent: gtk::Window,
+    on_success: RefCell<Option<Rc<dyn Fn()>>>,
+    on_close: RefCell<Vec<Box<dyn Fn()>>>,
+}
+
+#[cfg(target_os = "android")]
+impl LoginDialog {
+    pub fn new(ctx: Rc<UiContext>, parent: &impl IsA<gtk::Window>) -> Rc<Self> {
+        Rc::new_cyclic(|me| Self {
+            me: me.clone(),
+            ctx,
+            parent: parent.clone().upcast(),
+            on_success: RefCell::new(None),
+            on_close: RefCell::new(Vec::new()),
+        })
+    }
+
+    pub fn set_on_success(&self, f: impl Fn() + 'static) {
+        self.on_success.replace(Some(Rc::new(f)));
+    }
+
+    pub fn present(&self) {
+        let events = crate::android::open_login();
+        let weak = self.me.clone();
+        glib::spawn_future_local(async move {
+            let Ok(event) = events.recv().await else { return };
+            let Some(d) = weak.upgrade() else { return };
+            match event {
+                0 => d.finish_login(),
+                _ => {
+                    set_login_skipped(&d.ctx.paths, true);
+                    d.closed();
+                }
+            }
+        });
+    }
+
+    pub fn connect_close(&self, f: impl Fn() + 'static) {
+        self.on_close.borrow_mut().push(Box::new(f));
+    }
+
+    fn closed(&self) {
+        for f in self.on_close.take() {
+            f();
+        }
+    }
+
+    /// Run `YtMusic::login` with what the page ended on, as the desktop windows do.
+    fn finish_login(self: &Rc<Self>) {
+        let Some((cookie, user_agent)) = crate::android::take_login_session().filter(|(c, _)| c.contains("SAPISID")) else {
+            self.failed();
+            return;
+        };
+        let captured = std::collections::BTreeMap::from([("Cookie".to_owned(), cookie), ("User-Agent".to_owned(), user_agent)]);
+        let input = serde_json::to_string(&captured).unwrap_or_default();
+        let client = self.ctx.net.client().clone();
+        let handle = self.ctx.net.spawn(async move { client.login(&input).await });
+        let weak = Rc::downgrade(self);
+        glib::spawn_future_local(async move {
+            let outcome = handle.await;
+            let Some(d) = weak.upgrade() else { return };
+            match outcome {
+                Ok(Ok(info)) => {
+                    tracing::info!(name = %info.name, "login successful");
+                    set_login_skipped(&d.ctx.paths, false);
+                    if let Some(f) = d.on_success.borrow().as_ref() {
+                        f();
+                    }
+                    d.closed();
+                }
+                Ok(Err(err)) => {
+                    tracing::warn!(%err, "login failed");
+                    d.failed();
+                }
+                Err(_) => d.failed(),
+            }
+        });
+    }
+
+    fn failed(&self) {
+        let alert = adw::AlertDialog::new(Some(&tr!("Sign-in failed")), Some(&tr!("The server did not accept the session. Try again.")));
+        alert.add_response("close", &tr!("Close"));
+        alert.present(Some(&self.parent));
+        self.closed();
+    }
 }
 
 /// Pref set when the listener closed the sign-in without signing in.

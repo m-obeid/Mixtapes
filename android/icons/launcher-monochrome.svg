@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Android's themed launcher icon: one color, gaps for detail. Laid out on the
+     128 px grid of com.pocoguy.Muse.svg so it lines up with the color icon. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <!-- The back tape stops a few px short of the front one. -->
+    <mask id="behind-front">
+      <rect width="128" height="128" fill="#fff"/>
+      <rect x="4" y="27" width="120" height="93" rx="12" fill="#000"/>
+    </mask>
+    <!-- Everything cut out of the front tape. -->
+    <mask id="front-cuts">
+      <rect width="128" height="128" fill="#fff"/>
+      <!-- The gap around the face, which shows the lower edge as its own
+           part, the one the color icon draws in darker grey. -->
+      <rect x="7" y="30" width="114" height="75" rx="9" fill="none" stroke="#000" stroke-width="2"/>
+      <!-- Label window, screws, the bottom guard and its holes. -->
+      <path fill="#000" d="
+        M 25 37 h 78 l 10 8 v 34 a 4 4 0 0 1 -4 4 h -90 a 4 4 0 0 1 -4 -4 v -34 z
+        M 16 34.5 a 2.5 2.5 0 1 0 0.01 0 z M 112 34.5 a 2.5 2.5 0 1 0 0.01 0 z
+        M 16 95.5 a 2.5 2.5 0 1 0 0.01 0 z M 112 95.5 a 2.5 2.5 0 1 0 0.01 0 z
+        M 34 99 a 2 2 0 1 0 0.01 0 z M 46 95 a 2 2 0 1 0 0.01 0 z
+        M 82 95 a 2 2 0 1 0 0.01 0 z M 94 99 a 2 2 0 1 0 0.01 0 z"/>
+      <path fill="none" stroke="#000" stroke-width="2.5" d="M 25 118 l 3.8 -29 h 70.4 l 3.8 29"/>
+    </mask>
+  </defs>
+  <g mask="url(#behind-front)">
+    <rect x="6" y="29" width="106" height="85" rx="8" transform="rotate(-13 59 71)" fill="#000"/>
+  </g>
+  <g mask="url(#front-cuts)" fill="#000">
+    <!-- The face. -->
+    <rect x="8" y="31" width="112" height="73" rx="8"/>
+    <!-- The lower edge, seen under the face. -->
+    <rect x="8" y="90" width="112" height="27" rx="8"/>
+  </g>
+  <!-- Label lines across the top of the window. -->
+  <rect x="20" y="45" width="88" height="3" rx="1.5" fill="#000"/>
+  <rect x="18" y="50" width="92" height="3" rx="1.5" fill="#000"/>
+  <!-- The reel band, with the reels and the tape window cut out. -->
+  <path fill="#000" fill-rule="evenodd" d="
+    M 37 56 h 54 a 13 13 0 0 1 0 26 h -54 a 13 13 0 0 1 0 -26 z
+    M 38 61 a 8 8 0 1 0 0.01 0 z M 90 61 a 8 8 0 1 0 0.01 0 z
+    M 54 63 h 20 a 3 3 0 0 1 3 3 v 6 a 3 3 0 0 1 -3 3 h -20 a 3 3 0 0 1 -3 -3 v -6 a 3 3 0 0 1 3 -3 z"/>
+  <circle cx="38" cy="69" r="3" fill="#000"/>
+  <circle cx="90" cy="69" r="3" fill="#000"/>
+</svg>

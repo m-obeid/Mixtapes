@@ -1,0 +1,247 @@
+diff --git a/gdk/android/glue/java/org/gtk/android/ToplevelActivity.java b/gdk/android/glue/java/org/gtk/android/ToplevelActivity.java
+index 09889b9..9af6346 100644
+--- a/gdk/android/glue/java/org/gtk/android/ToplevelActivity.java
++++ b/gdk/android/glue/java/org/gtk/android/ToplevelActivity.java
+@@ -41,6 +41,10 @@ import android.view.PointerIcon;
+ import android.view.SurfaceHolder;
+ import android.view.SurfaceView;
+ import android.view.View;
++import android.view.ViewTreeObserver;
++import android.window.BackEvent;
++import android.window.OnBackAnimationCallback;
++import android.os.SystemClock;
+ import android.view.ViewGroup;
+ import android.view.Window;
+ import android.view.WindowInsets;
+@@ -60,6 +64,66 @@ import java.util.logging.Level;
+ import java.util.logging.Logger;
+ 
+ public class ToplevelActivity extends Activity {
++	/* Set once the app has painted its first frame. Until then the activity
++	 * does not draw, so the splash screen stays up instead of an empty window. */
++	private static volatile boolean contentReady = false;
++	private static final long CONTENT_TIMEOUT_MS = 5000;
++	/* A reopened activity shows a window GTK already drew once, but its new
++	 * surface starts empty. GTK repaints it within a few frames of its size
++	 * arriving, so the activity waits that long before drawing. */
++	private static final long REPAINT_MS = 150;
++	private volatile long surfaceSizedAt = 0;
++
++	private static volatile ToplevelActivity current;
++
++	/** Called from native code: leave for the home screen with the window intact, as back does in a music app. */
++	public static void moveCurrentToBack() {
++		ToplevelActivity activity = current;
++		if (activity != null)
++			activity.runOnUiThread(() -> activity.moveTaskToBack(true));
++	}
++
++	/* Whether the app has something to go back to. Without it the back
++	 * callback is left out, so Android plays its predictive back-to-home
++	 * animation over the real window and moves the task to the background. */
++	private static volatile boolean backHandled = true;
++	private boolean backRegistered = false;
++
++	/** Called from native code whenever the app gains or loses somewhere to go back to. */
++	public static void setBackHandled(boolean handled) {
++		backHandled = handled;
++		ToplevelActivity activity = current;
++		if (activity != null)
++			activity.runOnUiThread(activity::applyBackHandled);
++	}
++
++	private void applyBackHandled() {
++		if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || this.defaultBack == null)
++			return;
++		if (backHandled && !backRegistered)
++			getOnBackInvokedDispatcher().registerOnBackInvokedCallback(0, this.defaultBack);
++		else if (!backHandled && backRegistered)
++			getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(this.defaultBack);
++		backRegistered = backHandled;
++	}
++
++	/** Registered by the app: 0 started, 1 progressed, 2 cancelled, 3 invoked. */
++	private static native void nativeBack(int phase, float progress);
++
++	private static boolean sendBack(int phase, float progress) {
++		try {
++			nativeBack(phase, progress);
++			return true;
++		} catch (UnsatisfiedLinkError e) {
++			return false;
++		}
++	}
++
++	/** Called from native code after the first real frame. */
++	public static void markContentReady() {
++		contentReady = true;
++	}
++
+ 	public final static String toplevelIdentifierKey = "gdk/toplevel-identifier";
+ 
+ 	public static class UnregisteredSurfaceException extends Exception {
+@@ -256,6 +320,14 @@ public class ToplevelActivity extends Activity {
+ 				 */
+ 				if (event.getKeyCode() == KeyEvent.KEYCODE_BACK)
+ 					return false;
++				/* Volume keys belong to the system, which changes the volume of
++				 * the active stream. Claiming them leaves the keys dead. */
++				switch (event.getKeyCode()) {
++					case KeyEvent.KEYCODE_VOLUME_UP:
++					case KeyEvent.KEYCODE_VOLUME_DOWN:
++					case KeyEvent.KEYCODE_VOLUME_MUTE:
++						return false;
++				}
+ 				GlibContext.runOnMain(() -> notifyKeyEvent(event));
+ 				return true;
+ 			}
+@@ -325,6 +397,8 @@ public class ToplevelActivity extends Activity {
+ 						getResources().getDisplayMetrics().density;
+ 
+ 				GlibContext.blockForMain(() -> notifyLayoutSurface(width, height, scale));
++				if (surfaceSizedAt == 0)
++					surfaceSizedAt = SystemClock.uptimeMillis();
+ 			}
+ 
+ 			@Override
+@@ -348,6 +422,10 @@ public class ToplevelActivity extends Activity {
+ 		private Surface grabbed;
+ 
+ 		private Insets insets = Insets.NONE;
++		/* Edge-to-edge: the surface covers the system bars and the app pads
++		 * its own content by safeInsets. Only the keyboard still shrinks it. */
++		private volatile boolean edgeToEdge = false;
++		private volatile Insets safeInsets = Insets.NONE;
+ 
+ 		public ToplevelView() {
+ 			super(ToplevelActivity.this);
+@@ -392,7 +470,16 @@ public class ToplevelActivity extends Activity {
+ 
+ 		@Override
+ 		public WindowInsets onApplyWindowInsets(WindowInsets insets) {
+-			this.insets = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
++			if (edgeToEdge) {
++				Insets bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
++				Insets ime = insets.getInsets(WindowInsets.Type.ime());
++				this.insets = Insets.of(0, 0, 0, ime.bottom);
++				// The keyboard covers the navigation bar, so that padding is not needed then.
++				this.safeInsets = Insets.of(bars.left, bars.top, bars.right, Math.max(0, bars.bottom - ime.bottom));
++			} else {
++				this.insets = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
++				this.safeInsets = Insets.NONE;
++			}
+ 			requestLayout();
+ 			return WindowInsets.CONSUMED;
+ 		}
+@@ -440,18 +527,61 @@ public class ToplevelActivity extends Activity {
+ 		setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_USER);
+ 		getWindow().setDecorFitsSystemWindows(false);
+ 
+-		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
++		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
++			/* Predictive back: the app follows the gesture when it registered
++			 * nativeBack, and gets a plain back press otherwise. */
++			this.defaultBack = new OnBackAnimationCallback() {
++				@Override
++				public void onBackStarted(@NonNull BackEvent event) {
++					sendBack(0, event.getProgress());
++				}
++
++				@Override
++				public void onBackProgressed(@NonNull BackEvent event) {
++					sendBack(1, event.getProgress());
++				}
++
++				@Override
++				public void onBackCancelled() {
++					sendBack(2, 0);
++				}
++
++				@Override
++				public void onBackInvoked() {
++					if (!sendBack(3, 1))
++						GlibContext.runOnMain(ToplevelActivity.this::notifyOnBackPress);
++				}
++			};
++		} else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+ 			this.defaultBack = new OnBackInvokedCallback() {
+ 				@Override
+ 				public void onBackInvoked() {
+ 					GlibContext.runOnMain(ToplevelActivity.this::notifyOnBackPress);
+ 				}
+ 			};
+-			getOnBackInvokedDispatcher().registerOnBackInvokedCallback(0, this.defaultBack);
++		}
++		if (this.defaultBack != null) {
++			if (backHandled) {
++				getOnBackInvokedDispatcher().registerOnBackInvokedCallback(0, this.defaultBack);
++				this.backRegistered = true;
++			}
+ 		}
+ 
+ 		this.view = new ToplevelView();
+ 		setContentView(this.view);
++		current = this;
++		final long created = SystemClock.uptimeMillis();
++		this.view.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
++			@Override
++			public boolean onPreDraw() {
++				long now = SystemClock.uptimeMillis();
++				boolean painted = contentReady && surfaceSizedAt != 0 && now - surfaceSizedAt >= REPAINT_MS;
++				if (!painted && now - created < CONTENT_TIMEOUT_MS)
++					return false;
++				view.getViewTreeObserver().removeOnPreDrawListener(this);
++				return true;
++			}
++		});
+ 
+ 		long[] possibleIdentifiers = {
+ 			savedInstanceState != null ? savedInstanceState.getLong(toplevelIdentifierKey, 0) : 0L,
+@@ -519,6 +649,10 @@ public class ToplevelActivity extends Activity {
+ 	 */
+ 	@Override
+ 	public void onBackPressed() {
++		if (!backHandled) {
++			moveTaskToBack(true);
++			return;
++		}
+ 		GlibContext.runOnMain(this::notifyOnBackPress);
+ 	}
+ 
+@@ -543,6 +677,8 @@ public class ToplevelActivity extends Activity {
+ 
+ 	@Override
+ 	protected void onDestroy() {
++		if (current == this)
++			current = null;
+ 		if (isFinishing()) // TODO: investigate possibility unconditionally running this
+ 			GlibContext.runOnMain(this::notifyDestroy);
+ 		super.onDestroy();
+@@ -580,6 +716,27 @@ public class ToplevelActivity extends Activity {
+ 		});
+ 	}
+ 
++	/**
++	 * Let the toplevel surface extend under the status and navigation bars.
++	 * The app then pads its content by {@link #getSafeInsets()}.
++	 */
++	public void setEdgeToEdge(boolean enabled) {
++		runOnUiThread(() -> {
++			view.edgeToEdge = enabled;
++			view.requestApplyInsets();
++		});
++	}
++
++	/**
++	 * The parts of the surface covered by system bars or a display cutout,
++	 * in physical pixels: left, top, right, bottom. All zero unless
++	 * edge-to-edge is enabled.
++	 */
++	public int[] getSafeInsets() {
++		Insets i = view.safeInsets;
++		return new int[] { i.left, i.top, i.right, i.bottom };
++	}
++
+ 	public void postTitle(String title) {
+ 		runOnUiThread(() -> {
+ 			setTitle(title);

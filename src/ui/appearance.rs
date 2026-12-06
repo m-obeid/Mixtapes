@@ -169,6 +169,15 @@ const TINT_COMMON: &str = "
 @define-color theme_selected_fg_color @accent_fg_color;
 ";
 
+/// The platform accent to fall back on. Only Android has one to read so far.
+fn system_accent() -> Option<Rgb> {
+    #[cfg(target_os = "android")]
+    if let Some(rgb) = crate::android::material_you_accent() {
+        return color::from_hex(&format!("#{rgb:06x}"));
+    }
+    None
+}
+
 struct Prefs {
     blurred_background: bool,
     dynamic_accent: bool,
@@ -205,6 +214,9 @@ pub struct Appearance {
     /// Bumped per request so a slow blur or accent never lands over a newer cover.
     blur_request: Cell<u64>,
     accent_request: Cell<u64>,
+    /// The system's own accent, Material You on Android. It tints the window
+    /// like a cover does while no cover is in force.
+    system_accent: Option<Rgb>,
 }
 
 impl Appearance {
@@ -226,6 +238,7 @@ impl Appearance {
             classes: RefCell::new(Vec::new()),
             blur_request: Cell::new(0),
             accent_request: Cell::new(0),
+            system_accent: system_accent(),
         });
         if let Some(display) = gdk::Display::default() {
             gtk::style_context_add_provider_for_display(&display, &this.css, gtk::STYLE_PROVIDER_PRIORITY_USER + 1);
@@ -346,11 +359,10 @@ impl Appearance {
                 Some(url) => self.update_dynamic_accent(&url),
                 None => self.clear_dynamic_accent(),
             },
-            AppearancePref::TintedBackground => {
-                if let Some(url) = cover.filter(|_| prefs.dynamic_accent) {
-                    self.update_dynamic_accent(&url);
-                }
-            }
+            AppearancePref::TintedBackground => match cover.filter(|_| prefs.dynamic_accent) {
+                Some(url) => self.update_dynamic_accent(&url),
+                None => self.clear_dynamic_accent(),
+            },
         }
     }
 
@@ -365,6 +377,9 @@ impl Appearance {
                 self.accent_override.set(None);
                 self.update_dynamic_accent(url);
             }
+        }
+        if self.last_dominant.get().is_none() && !(prefs.dynamic_accent && cover.is_some()) {
+            self.clear_dynamic_accent();
         }
         if let Some(url) = cover.filter(|_| prefs.blurred_background) {
             self.update_blurred_background(&url);
@@ -469,6 +484,11 @@ impl Appearance {
     fn set_dynamic_accent(self: &Rc<Self>, rgb: Rgb) {
         self.last_dominant.set(Some(rgb));
         let prefs = self.prefs();
+        self.apply_accent(rgb, prefs.dynamic_accent && prefs.tinted_background);
+    }
+
+    /// Accent `rgb` across the window, with the background tinted toward it when `tint`.
+    fn apply_accent(self: &Rc<Self>, rgb: Rgb, tint: bool) {
         let dark = self.is_dark();
 
         let solid = color::clamp_lightness(rgb, 0.45, 0.85);
@@ -478,7 +498,7 @@ impl Appearance {
         // White stops being readable on a bright cover-derived accent, so the label flips to black.
         let accent_fg = color::best_foreground(solid, ACCENT_FG_MIN_CONTRAST);
 
-        let tint = match (prefs.dynamic_accent && prefs.tinted_background, dark) {
+        let tint = match (tint, dark) {
             (false, _) => String::new(),
             (true, true) => format!("{TINT_DARK}{TINT_COMMON}"),
             (true, false) => format!("{TINT_LIGHT}{TINT_COMMON}"),
@@ -495,9 +515,15 @@ impl Appearance {
         self.refresh_derived_colors();
     }
 
+    /// Back to the theme accent, or to the system accent where there is one.
     fn clear_dynamic_accent(self: &Rc<Self>) {
         self.last_dominant.set(None);
         self.accent_request.set(self.accent_request.get() + 1);
+        if let Some(rgb) = self.system_accent {
+            let prefs = self.prefs();
+            self.apply_accent(rgb, prefs.dynamic_accent && prefs.tinted_background);
+            return;
+        }
         self.accent_part.replace(String::new());
         self.want_class("tinted", false);
         self.accent_override.set(None);

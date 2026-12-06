@@ -1,0 +1,65 @@
+diff --git a/gtk/gtkwindow.c b/gtk/gtkwindow.c
+index e69a734..7f17ee2 100644
+--- a/gtk/gtkwindow.c
++++ b/gtk/gtkwindow.c
+@@ -25,6 +25,7 @@
+ #include "config.h"
+ 
+ #include "gtkwindowprivate.h"
++#include "gtkscrolledwindow.h"
+ 
+ #include "gtkaccessibleprivate.h"
+ #include "gtkapplicationprivate.h"
+@@ -6707,19 +6708,48 @@ gtk_window_lookup_pointer_focus_implicit_grab (GtkWindow        *window,
+   return focus ? gtk_pointer_focus_get_implicit_grab (focus) : NULL;
+ }
+ 
++/* Whether a widget draws its own :active look, which is where a press stops
++ * climbing. Every box and image depends on its parent's :active state through
++ * rules such as button:active > image, so marking all ancestors restyled a
++ * whole page on each press and release: 45 ms per touch on a phone. */
++static gboolean
++shows_active_state (GtkWidget *widget)
++{
++  static const char * const names[] = {
++    "button", "row", "child", "flowboxchild", "tab", "switch", "scale",
++    "splitbutton", "modelbutton", "checkbutton", "link", NULL
++  };
++  const char *name = gtk_widget_get_css_name (widget);
++  int i;
++
++  for (i = 0; names[i]; i++)
++    if (g_strcmp0 (name, names[i]) == 0)
++      return TRUE;
++  return gtk_widget_has_css_class (widget, "activatable") ||
++         gtk_widget_has_css_class (widget, "card");
++}
++
+ static void
+ set_widget_active_state (GtkWidget *widget,
+                          GtkWidget *topmost,
+                          gboolean   active)
+ {
+-  GtkWidget *w = widget;
++  GtkWidget *w, *stop = widget;
++
++  /* Up to the nearest widget with a pressed look below any scroller, or the
++   * touched widget alone when there is none, such as a page's blank space. */
++  for (w = widget; w && !(GTK_IS_SCROLLED_WINDOW (w) && w != widget); w = _gtk_widget_get_parent (w))
++    if (shows_active_state (w))
++      {
++        stop = w;
++        break;
++      }
+ 
+-  while (w)
++  for (w = widget; w; w = _gtk_widget_get_parent (w))
+     {
+       gtk_widget_set_active_state (w, active);
+-      if (w == topmost)
++      if (w == topmost || w == stop)
+         break;
+-      w = _gtk_widget_get_parent (w);
+     }
+ }
+ 
