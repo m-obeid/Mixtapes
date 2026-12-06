@@ -1706,6 +1706,13 @@ impl Player {
         self.local.log_play(&track);
     }
 
+    /// Add the songs of `source` the queue lacks, each beside its neighbors there.
+    pub fn add_missing_to_queue(&self, source: &[Track]) {
+        if self.queue.borrow_mut().add_missing(source) > 0 {
+            self.sync_queue_model();
+        }
+    }
+
     /// Port of Player.extend_queue: append at the end. Under shuffle the new
     /// tracks mix into the upcoming part, never into history or the current song.
     pub fn extend_queue(&self, tracks: Vec<Track>) {

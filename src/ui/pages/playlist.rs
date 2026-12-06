@@ -1716,12 +1716,23 @@ impl PlaylistPage {
             return;
         }
         let pid = self.playlist_id();
+        // Playing from this list already: jump within the queue. Songs added since the queue was built join it first.
         if pid.is_some() && self.ctx.player.queue_source_id() == pid {
-            let queue = self.ctx.player.queue_tracks();
-            if let Some(i) = queue.iter().position(|t| t.video_id.0 == video_id) {
-                self.ctx.player.play_queue_index(i);
+            let find = || self.ctx.player.queue_tracks().iter().position(|t| t.video_id.0 == video_id);
+            if find().is_none() {
+                let page_cover = self.page_cover_url();
+                let source: Vec<Track> = self.offline_filter_queue(self.best_queue()).into_iter().map(|mut t| {
+                    if t.thumb.is_none() {
+                        t.thumb = page_cover.clone();
+                    }
+                    t
+                }).collect();
+                self.ctx.player.add_missing_to_queue(&source);
             }
-            return;
+            if let Some(i) = find() {
+                self.ctx.player.play_queue_index(i);
+                return;
+            }
         }
         let page_cover = self.page_cover_url();
         let mut start_index = None;
