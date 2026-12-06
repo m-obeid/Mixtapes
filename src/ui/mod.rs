@@ -232,6 +232,11 @@ pub fn high_res_url(url: &str, target_size: Option<u32>) -> String {
 /// every widget below it, twice per scroll, and on the history page's few hundred
 /// rows each restyle outlasted the settle timer: 5 frames a second while scrolling.
 pub fn suppress_hover_while_scrolling(scrolled: &gtk::ScrolledWindow) {
+    // A touch screen has no hover to suppress. Toggling the target cleared the hover and press state of every
+    // container under the finger, and on the home feed that restyled thousands of widgets as each swipe began and ended.
+    if cfg!(target_os = "android") {
+        return;
+    }
     const SETTLE: std::time::Duration = std::time::Duration::from_millis(110);
     let pending: Rc<RefCell<Option<glib::SourceId>>> = Rc::new(RefCell::new(None));
     let weak = scrolled.downgrade();
