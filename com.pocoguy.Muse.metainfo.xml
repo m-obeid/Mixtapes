@@ -108,6 +108,7 @@
           <li>The like button stayed filled on the next song, and a like from the player bar did not show in an open playlist</li>
           <li>Some playlist songs played as a different version, such as an English cover or an instrumental</li>
           <li>Arabic and Hebrew synced lyrics ran the wrong way</li>
+          <li>QQ Music lyrics found no songs</li>
           <li>Black borders and stutter on Windows</li>
         </ul>
       </description>

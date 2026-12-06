@@ -17,11 +17,10 @@ use super::qrc::decode_hex;
 use crate::lyrics::model::{LyricLine, LyricPart, LyricsMatch, LyricsResult};
 
 const SOURCE: &str = "QQ Music";
-const SEARCH_URL: &str = "https://c.y.qq.com/soso/fcgi-bin/client_search_cp";
 const LYRIC_URL: &str = "https://c.y.qq.com/lyric/fcgi-bin/fcg_query_lyric_new.fcg";
 const HEADERS: [(&str, &str); 2] = [("User-Agent", "Mozilla/5.0"), ("Referer", "https://y.qq.com/")];
 const TIMEOUT: Duration = Duration::from_secs(5);
-const SEARCH_LIMIT: &str = "8";
+const SEARCH_LIMIT: u32 = 8;
 const API_URL: &str = "https://u.y.qq.com/cgi-bin/musics.fcg";
 const API_USER_AGENT: &str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36";
 const CLIENT_VERSION: u32 = 13020508;
@@ -58,8 +57,9 @@ impl Candidate for Song {
     }
 }
 
+/// The hits in a search answer from the app API.
 pub fn parse_search(data: &Value) -> Vec<Song> {
-    let songs = data.pointer("/data/song/list").and_then(Value::as_array).map(Vec::as_slice).unwrap_or_default();
+    let songs = data.pointer("/data/body/song/list").and_then(Value::as_array).map(Vec::as_slice).unwrap_or_default();
     songs
         .iter()
         .map(|song| {
@@ -167,24 +167,41 @@ fn sign(body: &str) -> String {
     format!("zzc{}{encoded}{}", pick(&[23, 14, 6, 36, 16, 7, 19]), pick(&[16, 1, 32, 12, 19, 27, 8, 5])).to_lowercase()
 }
 
-/// Word-level lyrics through the signed app API. None sends the caller to plain LRC.
-async fn word_level(http: &reqwest::Client, mid: &str) -> Option<Vec<LyricLine>> {
-    crate::net::offline::check().ok()?;
+/// A random hex string, from the clock.
+fn nonce() -> String {
     let nanos = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_nanos());
-    let device: String = Sha1::digest(nanos.to_string().as_bytes()).iter().map(|byte| format!("{byte:02X}")).collect();
+    Sha1::digest(nanos.to_string().as_bytes()).iter().map(|byte| format!("{byte:02X}")).collect()
+}
+
+/// The desktop app, which the lyric service answers with word timing.
+fn app_client() -> Value {
+    json!({ "wid": &nonce()[..32], "cv": CLIENT_VERSION, "v": CLIENT_VERSION, "QIMEI36": "8888888888888888", "ct": "11", "tmeAppID": "qqmusic", "format": "json", "inCharset": "utf-8", "outCharset": "utf-8", "uid": "3931641530" })
+}
+
+/// The web player. Search filters the desktop app's identity after its first query of a session.
+fn web_client() -> Value {
+    json!({ "ct": "19", "cv": "1859", "uin": "0" })
+}
+
+/// One call to the signed API as `client`. The answer to `module.method` sits under "req".
+async fn api_call(http: &reqwest::Client, client: Value, module: &str, method: &str, param: Value) -> Option<Value> {
+    crate::net::offline::check().ok()?;
     let body = json!({
-        "comm": { "wid": &device[..32], "cv": CLIENT_VERSION, "v": CLIENT_VERSION, "QIMEI36": "8888888888888888", "ct": "11", "tmeAppID": "qqmusic", "format": "json", "inCharset": "utf-8", "outCharset": "utf-8", "uid": "3931641530" },
-        "music.musichallSong.PlayLyricInfo.GetPlayLyricInfo": {
-            "module": "music.musichallSong.PlayLyricInfo",
-            "method": "GetPlayLyricInfo",
-            "param": { "crypt": 1, "ct": 11, "cv": CLIENT_VERSION, "lrc_t": 0, "qrc": 1, "qrc_t": 0, "roma": 0, "roma_t": 0, "trans": 0, "trans_t": 0, "type": 1, "songMid": mid },
-        },
+        "comm": client,
+        "req": { "module": module, "method": method, "param": param },
     })
     .to_string();
     let url = format!("{API_URL}?sign={}", sign(&body));
     let request = http.post(url).header("User-Agent", API_USER_AGENT).header("Referer", "https://y.qq.com/").header("Origin", "https://y.qq.com").header("Content-Type", "application/json").timeout(TIMEOUT).body(body);
-    let answer: Value = request.send().await.ok()?.json().await.ok()?;
-    let encrypted = answer.pointer("/music.musichallSong.PlayLyricInfo.GetPlayLyricInfo/data/lyric")?.as_str()?;
+    let mut answer: Value = request.send().await.ok()?.json().await.ok()?;
+    Some(answer.get_mut("req")?.take())
+}
+
+/// Word-level lyrics through the signed app API. None sends the caller to plain LRC.
+async fn word_level(http: &reqwest::Client, mid: &str) -> Option<Vec<LyricLine>> {
+    let param = json!({ "crypt": 1, "ct": 11, "cv": CLIENT_VERSION, "lrc_t": 0, "qrc": 1, "qrc_t": 0, "roma": 0, "roma_t": 0, "trans": 0, "trans_t": 0, "type": 1, "songMid": mid });
+    let answer = api_call(http, app_client(), "music.musichallSong.PlayLyricInfo", "GetPlayLyricInfo", param).await?;
+    let encrypted = answer.pointer("/data/lyric")?.as_str()?;
     let document = decode_hex(encrypted)?;
     let lines = parse_qrc(&lyric_content(&document).unwrap_or(document));
     (!lines.is_empty()).then_some(lines)
@@ -195,11 +212,13 @@ async fn search(http: &reqwest::Client, query: &str) -> Vec<Song> {
     if query.is_empty() {
         return Vec::new();
     }
-    let params = [("w", query), ("format", "json"), ("p", "1"), ("n", SEARCH_LIMIT), ("cr", "1"), ("new_json", "1"), ("inCharset", "utf8"), ("outCharset", "utf-8")];
-    match get_json(http, SEARCH_URL, &params, &HEADERS, TIMEOUT).await {
-        Ok(data) => parse_search(&data),
-        Err(err) => {
-            tracing::debug!(%err, "QQ Music search failed");
+    // The old client_search_cp endpoint answers 500 since December 2026.
+    let search_id: String = nonce().chars().filter(char::is_ascii_digit).take(18).collect();
+    let param = json!({ "query": query, "num_per_page": SEARCH_LIMIT, "page_num": 1, "search_type": 0, "grp": 1, "searchid": search_id });
+    match api_call(http, web_client(), "music.search.SearchCgiService", "DoSearchForQQMusicDesktop", param).await {
+        Some(data) => parse_search(&data),
+        None => {
+            tracing::debug!("QQ Music search failed");
             Vec::new()
         }
     }
@@ -260,6 +279,17 @@ mod tests {
 
     fn song(mid: &str, name: &str, duration: u32) -> Song {
         Song { mid: mid.to_owned(), name: name.to_owned(), artists: vec!["nao".to_owned()], credited: "nao".to_owned(), duration }
+    }
+
+    #[test]
+    fn search_hits_come_from_the_app_api_answer() {
+        let answer = json!({ "code": 0, "data": { "body": { "song": { "list": [
+            { "mid": "001MFU8s2twj4U", "name": "アイドル", "singer": [{ "name": "YOASOBI" }], "interval": 213 },
+            { "mid": "", "name": "No mid", "singer": [], "interval": 1 },
+        ] } } } });
+        let songs = parse_search(&answer);
+        assert_eq!(songs.len(), 1);
+        assert_eq!((songs[0].mid.as_str(), songs[0].name.as_str(), songs[0].credited.as_str(), songs[0].duration), ("001MFU8s2twj4U", "アイドル", "YOASOBI", 213));
     }
 
     /// Hits the network. `cargo test -- --ignored live_qq --nocapture`
