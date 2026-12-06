@@ -1,0 +1,73 @@
+name: Build Android (experimental)
+
+# Builds the experimental Android APK with android/build-apk.sh: GTK,
+# libadwaita and GStreamer for aarch64 through pixiewood, pinned to the
+# revisions in android/build, then the app as a Rust library and the APK
+# with Gradle. The APK is debug-signed with a key made for each run, so
+# installing a newer build over an older one needs an uninstall first.
+
+on:
+  push:
+    branches: [android]
+  workflow_dispatch:
+
+jobs:
+  build-android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+
+    env:
+      # The NDK the port was tested with. pixiewood takes the newest one installed.
+      NDK_VERSION: 30.0.16248370
+      # gtk-android-builder, pinned to the commit the port was tested with.
+      PIXIEWOOD_COMMIT: 779b8baa57bce937fec37cc7b0c8246f0542fb39
+
+    steps:
+      - name: Free disk space
+        run: |
+          # The GTK stack and the Rust build together outgrow the runner's free space.
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift /usr/local/share/boost /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install the build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libglib-perl libglib-object-introspection-perl libipc-run-perl libjson-perl libset-scalar-perl \
+            libxml-libxml-perl libxml-libxslt-perl gir1.2-appstream-1.0 \
+            ninja-build cmake pkg-config flex bison gperf nasm gettext sassc glslc \
+            libglib2.0-dev-bin librsvg2-bin python3-pil python3-pip
+          # pixiewood needs meson 1.9 or newer for android_exe_type.
+          pip install --user --break-system-packages 'meson>=1.9'
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Install pixiewood
+        run: |
+          git init -q "$RUNNER_TEMP/pixiewood"
+          cd "$RUNNER_TEMP/pixiewood"
+          git fetch -q --depth 1 https://github.com/sp1ritCS/gtk-android-builder.git "$PIXIEWOOD_COMMIT"
+          git checkout -q FETCH_HEAD
+          echo "PIXIEWOOD=$RUNNER_TEMP/pixiewood/pixiewood" >> "$GITHUB_ENV"
+
+      - name: Install the NDK and the Rust target
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK_VERSION" > /dev/null
+          rustup target add aarch64-linux-android
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+
+      - name: Build
+        run: android/build-apk.sh
+
+      - name: Name the APK
+        run: |
+          version=$(grep -oP '(?<=<release version=")[^"]+' com.pocoguy.Muse.metainfo.xml | head -1)
+          cp android/build/.pixiewood/android/app/build/outputs/apk/debug/app-arm64-v8a-debug.apk \
+            "mixtapes-$version-experimental-$(git rev-parse --short HEAD)-arm64.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mixtapes-android-experimental
+          path: mixtapes-*-arm64.apk

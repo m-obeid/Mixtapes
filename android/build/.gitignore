@@ -6,3 +6,5 @@
 !/subprojects/gst-plugins-good.wrap
 !/subprojects/gst-plugins-bad.wrap
 !/subprojects/pango.wrap
+!/subprojects/ogg.wrap
+!/subprojects/opus.wrap
