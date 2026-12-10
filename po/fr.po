@@ -1,0 +1,3555 @@
+# French translations for mixtapes package.
+# Copyright (C) 2026 THE mixtapes'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the mixtapes package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: mixtapes\n"
+"Report-Msgid-Bugs-To: https://github.com/m-obeid/Mixtapes/issues\n"
+"POT-Creation-Date: 2026-11-22 17:49+0100\n"
+"PO-Revision-Date: 2026-12-08 15:27+0100\n"
+"Last-Translator: \n"
+"Language-Team: French\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. Translators: stands in for a missing track title in the Discord status.
+#. Translators: a lyrics search result whose catalog entry has no title.
+#. Translators: stands in for a missing artist name
+#: src/discord.rs:92 src/lyrics/providers/mod.rs:216
+#: src/ui/pages/playlist.rs:3043
+msgid "Unknown"
+msgstr "Inconnu"
+
+#: src/discord.rs:93
+msgid "Unknown artist"
+msgstr "Artiste inconnu"
+
+#: src/discord.rs:105
+msgid "Playing"
+msgstr "Lecture"
+
+#: src/discord.rs:105
+msgid "Paused"
+msgstr "En pause"
+
+#: src/discord.rs:224 src/discord.rs:261
+msgid "Disabled"
+msgstr "Désactivé"
+
+#: src/discord.rs:246 src/discord.rs:377 src/discord.rs:443
+msgid "Disconnected"
+msgstr "Déconnecté"
+
+#: src/discord.rs:369 src/ui/preferences.rs:877
+msgid "Connected"
+msgstr "Connecté"
+
+#. Translators: the name of your language in your language, for example "Deutsch". Do not translate it as the word "English".
+#: src/i18n/mod.rs:184
+msgctxt "language-name"
+msgid "English"
+msgstr "Français"
+
+#: src/i18n/mod.rs:232
+msgid "Liked Music"
+msgstr "Titres likés"
+
+#: src/i18n/mod.rs:233
+msgid "Sounds from Shorts"
+msgstr "Sons de Shorts"
+
+#: src/i18n/mod.rs:234
+msgid "Episodes for Later"
+msgstr "Épisodes à écouter plus tard"
+
+#: src/i18n/mod.rs:235
+msgid "Auto playlist"
+msgstr "Playlist auto"
+
+#: src/i18n/mod.rs:236
+msgid "Your queued episodes"
+msgstr "Vos épisodes en file d'attente"
+
+#: src/i18n/mod.rs:238
+msgid "From your library"
+msgstr "Depuis votre bibliothèque"
+
+#: src/i18n/mod.rs:239
+msgid "New releases"
+msgstr "Nouveautés"
+
+#: src/i18n/mod.rs:240
+msgid "Forgotten favorites"
+msgstr "Favoris oubliés"
+
+#: src/i18n/mod.rs:241
+msgid "Albums for you"
+msgstr "Albums pour vous"
+
+#: src/i18n/mod.rs:242
+msgid "Your daily discover"
+msgstr "Votre découverte quotidienne"
+
+#: src/i18n/mod.rs:243
+msgid "Fresh finds, old favorites"
+msgstr "Nouveautés et grands classiques"
+
+#: src/i18n/mod.rs:244
+msgid "Mixed for you"
+msgstr "Mixé pour vous"
+
+#: src/i18n/mod.rs:245
+msgid "Featured playlists for you"
+msgstr "Playlists sélectionnées pour vous"
+
+#: src/i18n/mod.rs:246
+msgid "From the community"
+msgstr "Depuis la communauté"
+
+#: src/i18n/mod.rs:247
+msgid "Long listens"
+msgstr "Écoutes longues"
+
+#: src/i18n/mod.rs:248
+msgid "Recommended albums"
+msgstr "Albums recommandés"
+
+#: src/i18n/mod.rs:249
+msgid "Recommended music videos"
+msgstr "Clips recommandés"
+
+#: src/i18n/mod.rs:250
+msgid "Music videos for you"
+msgstr "Clips pour vous"
+
+#: src/i18n/mod.rs:251
+msgid "Covers and remixes"
+msgstr "Reprises et remixes"
+
+#: src/i18n/mod.rs:252
+msgid "Keep listening"
+msgstr "Continuer l'écoute"
+
+#: src/i18n/mod.rs:253
+msgid "Trending community playlists"
+msgstr "Playlists communautaires populaires"
+
+#: src/i18n/mod.rs:254
+msgid "Live performances"
+msgstr "Concerts en direct"
+
+#: src/i18n/mod.rs:255
+msgid "Trending songs for you"
+msgstr "Titres populaires pour vous"
+
+#: src/i18n/mod.rs:256
+msgid "Listen together"
+msgstr "Écouter ensemble"
+
+#: src/i18n/mod.rs:258
+msgid "Community playlists"
+msgstr "Playlists communautaires"
+
+#: src/i18n/mod.rs:259
+msgid "Featured playlists"
+msgstr "Playlists à la une"
+
+#: src/i18n/mod.rs:260
+msgid "Music videos"
+msgstr "Clips"
+
+#: src/i18n/mod.rs:262
+msgid "Station"
+msgstr "Station"
+
+#: src/i18n/mod.rs:264
+msgid "Feel good"
+msgstr "Bonne humeur"
+
+#. Translators: {count} is a number as YouTube words it, like "1,204" or "12K". The same goes for the counts below.
+#: src/i18n/mod.rs:287
+#, rust-format
+msgid "{count} song"
+msgid_plural "{count} songs"
+msgstr[0] "{count} titre"
+msgstr[1] "{count} titres"
+
+#: src/i18n/mod.rs:288
+#, rust-format
+msgid "{count} track"
+msgid_plural "{count} tracks"
+msgstr[0] "{count} piste"
+msgstr[1] "{count} pistes"
+
+#: src/i18n/mod.rs:289
+#, rust-format
+msgid "{count} episode"
+msgid_plural "{count} episodes"
+msgstr[0] "{count} épisode"
+msgstr[1] "{count} épisodes"
+
+#: src/i18n/mod.rs:290
+#, rust-format
+msgid "{count} video"
+msgid_plural "{count} videos"
+msgstr[0] "{count} vidéo"
+msgstr[1] "{count} vidéos"
+
+#: src/i18n/mod.rs:291
+#, rust-format
+msgid "{count} view"
+msgid_plural "{count} views"
+msgstr[0] "{count} vue"
+msgstr[1] "{count} vues"
+
+#: src/i18n/mod.rs:292
+#, rust-format
+msgid "{count} play"
+msgid_plural "{count} plays"
+msgstr[0] "{count} lecture"
+msgstr[1] "{count} lectures"
+
+#: src/i18n/mod.rs:293
+#, rust-format
+msgid "{count} subscriber"
+msgid_plural "{count} subscribers"
+msgstr[0] "{count} abonné"
+msgstr[1] "{count} abonnés"
+
+#: src/i18n/mod.rs:294
+#, rust-format
+msgid "{count} monthly listener"
+msgid_plural "{count} monthly listeners"
+msgstr[0] "{count} auditeur mensuel"
+msgstr[1] "{count} auditeurs mensuels"
+
+#: src/inhibit.rs:29
+msgid "Playing music"
+msgstr "Lecture de musique en cours"
+
+#: src/local_library.rs:22
+msgid "Liked Songs"
+msgstr "Titres likés"
+
+#: src/local_library.rs:26
+msgid "On this device"
+msgstr "Sur cet appareil"
+
+#: src/local_library.rs:521 src/ui/pages/library.rs:857
+#: src/ui/pages/playlist.rs:3066
+#, rust-format
+msgid "{n} song"
+msgid_plural "{n} songs"
+msgstr[0] "{n} titre"
+msgstr[1] "{n} titres"
+
+#: src/lyrics/own.rs:12
+msgid "My Lyrics"
+msgstr "Mes paroles"
+
+#: src/macos.rs:134
+msgid "Sign In…"
+msgstr "Connexion…"
+
+#: src/macos.rs:135 src/ui/preferences.rs:172
+msgid "Sign Out"
+msgstr "Déconnexion"
+
+#: src/macos.rs:138
+msgid "Upload Songs…"
+msgstr "Importer des titres…"
+
+#: src/macos.rs:141 src/ui/window.rs:2985
+msgid "Close Window"
+msgstr "Fermer la fenêtre"
+
+#: src/macos.rs:143
+msgid "File"
+msgstr "Fichier"
+
+#: src/macos.rs:148
+msgid "Undo"
+msgstr "Annuler"
+
+#: src/macos.rs:149
+msgid "Redo"
+msgstr "Rétablir"
+
+#: src/macos.rs:152
+msgid "Cut"
+msgstr "Couper"
+
+#: src/macos.rs:153 src/ui/expanded_player.rs:735
+msgid "Copy"
+msgstr "Copier"
+
+#: src/macos.rs:154
+msgid "Paste"
+msgstr "Coller"
+
+#: src/macos.rs:155 src/ui/pages/library.rs:1075 src/ui/pages/library.rs:1113
+#: src/ui/pages/playlist.rs:2467 src/ui/pages/playlist.rs:2643
+msgid "Delete"
+msgstr "Supprimer"
+
+#: src/macos.rs:156 src/ui/pages/playlist.rs:239 src/ui/pages/playlist.rs:2435
+msgid "Select All"
+msgstr "Tout sélectionner"
+
+#: src/macos.rs:159
+msgid "Find"
+msgstr "Rechercher"
+
+#: src/macos.rs:161
+msgid "Edit"
+msgstr "Modifier"
+
+#: src/macos.rs:165
+msgid "Show or Hide Player"
+msgstr "Afficher ou masquer le lecteur"
+
+#: src/macos.rs:166 src/ui/window.rs:2292 src/ui/window.rs:2981
+msgid "Refresh"
+msgstr "Actualiser"
+
+#: src/macos.rs:169 src/ui/pages/history.rs:358 src/ui/pages/home.rs:367
+msgid "History"
+msgstr "Historique"
+
+#: src/macos.rs:170 src/ui/pages/playlist.rs:2569 src/ui/window.rs:1143
+#: src/ui/window.rs:2381
+msgid "Downloaded Songs"
+msgstr "Titres téléchargés"
+
+#: src/macos.rs:171 src/ui/window.rs:1168 src/ui/window.rs:1191
+msgid "Uploaded Songs"
+msgstr "Titres importés"
+
+#: src/macos.rs:172 src/ui/window.rs:2569
+msgid "Your Channel"
+msgstr "Votre chaîne"
+
+#: src/macos.rs:174
+msgid "View"
+msgstr "Affichage"
+
+#: src/macos.rs:178
+msgid "Play/Pause"
+msgstr "Lecture/Pause"
+
+#: src/macos.rs:179 src/tray.rs:193 src/ui/player_bar.rs:169
+msgid "Next"
+msgstr "Suivant"
+
+#: src/macos.rs:180 src/tray.rs:192 src/ui/player_bar.rs:149
+msgid "Previous"
+msgstr "Précédent"
+
+#: src/macos.rs:183 src/ui/pages/artist.rs:197
+msgid "Shuffle"
+msgstr "Lecture aléatoire"
+
+#. Translators: the choices for the second lyric line. "Background" is the background vocals of a song.
+#: src/macos.rs:185 src/ui/preferences_lyrics.rs:34
+#: src/ui/preferences_lyrics.rs:35 src/ui/widgets/lyrics_view.rs:39
+msgid "Off"
+msgstr "Désactivée"
+
+#: src/macos.rs:186
+msgid "All"
+msgstr "Tout"
+
+#: src/macos.rs:187
+msgid "One"
+msgstr "Un"
+
+#: src/macos.rs:188
+msgid "Repeat"
+msgstr "Répéter"
+
+#: src/macos.rs:190
+msgid "Controls"
+msgstr "Contrôles"
+
+#: src/macos.rs:193
+msgid "Window"
+msgstr "Fenêtre"
+
+#: src/macos.rs:198 src/ui/window.rs:2382 src/ui/window.rs:2980
+msgid "Keyboard Shortcuts"
+msgstr "Raccourcis clavier"
+
+#: src/macos.rs:199 src/ui/release_notes.rs:150 src/ui/window.rs:2384
+msgid "What's New"
+msgstr "Nouveautés"
+
+#: src/macos.rs:200
+msgid "Help"
+msgstr "Aide"
+
+#. Translators: the kind word of a live stream, beside "Song" and "Video".
+#: src/model.rs:282 src/ui/widgets/media_card.rs:98
+msgid "Live"
+msgstr "En direct"
+
+#: src/model.rs:286 src/net/cache.rs:87 src/ui/pages/playlist.rs:1185
+msgid "Album"
+msgstr "Album"
+
+#: src/model.rs:287
+msgid "Song"
+msgstr "Titre"
+
+#: src/model.rs:288
+msgid "Episode"
+msgstr "Épisode"
+
+#: src/model.rs:289
+msgid "Video"
+msgstr "Vidéo"
+
+#: src/model.rs:290 src/ui/pages/playlist.rs:1195
+msgid "Podcast"
+msgstr "Podcast"
+
+#: src/model.rs:291 src/ui/pages/playlist.rs:814 src/ui/pages/playlist.rs:871
+#: src/ui/pages/playlist.rs:1013 src/ui/pages/playlist.rs:1032
+#: src/ui/pages/playlist.rs:1100 src/ui/pages/playlist.rs:1122
+#: src/ui/pages/playlist.rs:1190 src/ui/pages/playlist.rs:1198
+msgid "Playlist"
+msgstr "Playlist"
+
+#. Translators: a user channel, as opposed to an artist.
+#: src/model.rs:293
+msgid "Profile"
+msgstr "Profil"
+
+#: src/model.rs:294 src/net/artist.rs:303 src/ui/pages/playlist.rs:611
+#: src/ui/preferences.rs:30
+msgid "Artist"
+msgstr "Artiste"
+
+#. Translators: {subs} is a short count as YouTube words it, for example "12M".
+#: src/model.rs:322
+#, rust-format
+msgid "{subs} subscribers"
+msgstr "{subs} abonnés"
+
+#. Translators: {count} is the number as YouTube words it, for example "1,234".
+#. Translators: {count} is a number YouTube sends as text, like 1,204
+#. Translators: {count} is the number as YouTube words it, for example "1,234".
+#: src/model.rs:350 src/ui/pages/library.rs:859 src/ui/widgets/song_list.rs:44
+#, rust-format
+msgid "{count} songs"
+msgstr "{count} titres"
+
+#: src/net/cache.rs:85
+msgid "Single"
+msgstr "Single"
+
+#: src/net/cache.rs:86
+msgid "EP"
+msgstr "EP"
+
+#: src/net/explore.rs:430
+msgid "Global"
+msgstr "Monde"
+
+#: src/net/explore.rs:430
+msgid "Argentina"
+msgstr "Argentine"
+
+#: src/net/explore.rs:430
+msgid "Australia"
+msgstr "Australie"
+
+#: src/net/explore.rs:430
+msgid "Austria"
+msgstr "Autriche"
+
+#: src/net/explore.rs:431
+msgid "Belgium"
+msgstr "Belgique"
+
+#: src/net/explore.rs:431
+msgid "Bolivia"
+msgstr "Bolivie"
+
+#: src/net/explore.rs:431
+msgid "Brazil"
+msgstr "Brésil"
+
+#: src/net/explore.rs:431
+msgid "Canada"
+msgstr "Canada"
+
+#: src/net/explore.rs:432
+msgid "Chile"
+msgstr "Chili"
+
+#: src/net/explore.rs:432
+msgid "Colombia"
+msgstr "Colombie"
+
+#: src/net/explore.rs:432
+msgid "Costa Rica"
+msgstr "Costa Rica"
+
+#: src/net/explore.rs:432
+msgid "Czechia"
+msgstr "Tchéquie"
+
+#: src/net/explore.rs:433
+msgid "Denmark"
+msgstr "Danemark"
+
+#: src/net/explore.rs:433
+msgid "Dominican Republic"
+msgstr "République dominicaine"
+
+#: src/net/explore.rs:433
+msgid "Ecuador"
+msgstr "Équateur"
+
+#: src/net/explore.rs:434
+msgid "Egypt"
+msgstr "Égypte"
+
+#: src/net/explore.rs:434
+msgid "El Salvador"
+msgstr "Salvador"
+
+#: src/net/explore.rs:434
+msgid "Estonia"
+msgstr "Estonie"
+
+#: src/net/explore.rs:434
+msgid "Finland"
+msgstr "Finlande"
+
+#: src/net/explore.rs:435
+msgid "France"
+msgstr "France"
+
+#: src/net/explore.rs:435
+msgid "Germany"
+msgstr "Allemagne"
+
+#: src/net/explore.rs:435
+msgid "Guatemala"
+msgstr "Guatemala"
+
+#: src/net/explore.rs:435
+msgid "Honduras"
+msgstr "Honduras"
+
+#: src/net/explore.rs:436
+msgid "Hungary"
+msgstr "Hongrie"
+
+#: src/net/explore.rs:436
+msgid "Iceland"
+msgstr "Islande"
+
+#: src/net/explore.rs:436
+msgid "India"
+msgstr "Inde"
+
+#: src/net/explore.rs:436
+msgid "Indonesia"
+msgstr "Indonésie"
+
+#: src/net/explore.rs:437
+msgid "Ireland"
+msgstr "Irlande"
+
+#: src/net/explore.rs:437
+msgid "Israel"
+msgstr "Israël"
+
+#: src/net/explore.rs:437
+msgid "Italy"
+msgstr "Italie"
+
+#: src/net/explore.rs:437
+msgid "Japan"
+msgstr "Japon"
+
+#: src/net/explore.rs:438
+msgid "Kenya"
+msgstr "Kenya"
+
+#: src/net/explore.rs:438
+msgid "Luxembourg"
+msgstr "Luxembourg"
+
+#: src/net/explore.rs:438
+msgid "Mexico"
+msgstr "Mexique"
+
+#: src/net/explore.rs:438
+msgid "Netherlands"
+msgstr "Pays-Bas"
+
+#: src/net/explore.rs:439
+msgid "New Zealand"
+msgstr "Nouvelle-Zélande"
+
+#: src/net/explore.rs:439
+msgid "Nicaragua"
+msgstr "Nicaragua"
+
+#: src/net/explore.rs:439
+msgid "Nigeria"
+msgstr "Nigeria"
+
+#: src/net/explore.rs:439
+msgid "Norway"
+msgstr "Norvège"
+
+#: src/net/explore.rs:440
+msgid "Panama"
+msgstr "Panama"
+
+#: src/net/explore.rs:440
+msgid "Paraguay"
+msgstr "Paraguay"
+
+#: src/net/explore.rs:440
+msgid "Peru"
+msgstr "Pérou"
+
+#: src/net/explore.rs:440
+msgid "Philippines"
+msgstr "Philippines"
+
+#: src/net/explore.rs:441
+msgid "Poland"
+msgstr "Pologne"
+
+#: src/net/explore.rs:441
+msgid "Portugal"
+msgstr "Portugal"
+
+#: src/net/explore.rs:441
+msgid "Romania"
+msgstr "Roumanie"
+
+#: src/net/explore.rs:441
+msgid "Russia"
+msgstr "Russie"
+
+#: src/net/explore.rs:442
+msgid "Saudi Arabia"
+msgstr "Arabie saoudite"
+
+#: src/net/explore.rs:442
+msgid "Serbia"
+msgstr "Serbie"
+
+#: src/net/explore.rs:442
+msgid "South Africa"
+msgstr "Afrique du Sud"
+
+#: src/net/explore.rs:443
+msgid "South Korea"
+msgstr "Corée du Sud"
+
+#: src/net/explore.rs:443
+msgid "Spain"
+msgstr "Espagne"
+
+#: src/net/explore.rs:443
+msgid "Sweden"
+msgstr "Suède"
+
+#: src/net/explore.rs:443
+msgid "Switzerland"
+msgstr "Suisse"
+
+#: src/net/explore.rs:444
+msgid "Tanzania"
+msgstr "Tanzanie"
+
+#: src/net/explore.rs:444
+msgid "Turkey"
+msgstr "Turquie"
+
+#: src/net/explore.rs:444
+msgid "Uganda"
+msgstr "Ouganda"
+
+#: src/net/explore.rs:444
+msgid "Ukraine"
+msgstr "Ukraine"
+
+#: src/net/explore.rs:445
+msgid "UAE"
+msgstr "Émirats arabes unis"
+
+#: src/net/explore.rs:445
+msgid "United Kingdom"
+msgstr "Royaume-Uni"
+
+#: src/net/explore.rs:445
+msgid "United States"
+msgstr "États-Unis"
+
+#: src/net/explore.rs:446
+msgid "Uruguay"
+msgstr "Uruguay"
+
+#: src/net/explore.rs:446
+msgid "Venezuela"
+msgstr "Venezuela"
+
+#: src/net/explore.rs:446
+msgid "Vietnam"
+msgstr "Vietnam"
+
+#: src/net/explore.rs:446
+msgid "Zimbabwe"
+msgstr "Zimbabwe"
+
+#: src/net/history.rs:24
+msgid "Recently"
+msgstr "Récemment"
+
+#: src/net/history.rs:270 src/ui/pages/history.rs:440
+msgid "Today"
+msgstr "Aujourd'hui"
+
+#: src/net/local_feed.rs:35 src/ui/pages/home.rs:42
+msgid "Quick picks"
+msgstr "Sélection rapide"
+
+#: src/net/local_feed.rs:37
+msgid "Listen again"
+msgstr "Réécouter"
+
+#: src/net/local_feed.rs:129
+msgid "New from artists you like"
+msgstr "Nouveautés de vos artistes préférés"
+
+#. Translators: a small line above an artist's name, which is the shelf title below it.
+#: src/net/local_feed.rs:138
+msgid "Similar to"
+msgstr "Similaire à"
+
+#: src/net/playlists.rs:705
+msgid "Your Likes"
+msgstr "Vos likes"
+
+#: src/net/playlists.rs:706
+msgid "Your liked songs from YouTube Music."
+msgstr "Vos titres likés sur YouTube Music."
+
+#. Translators: {extension} is a file type such as "wav", {formats} a list such as "mp3, m4a, flac".
+#: src/net/uploads.rs:34
+#, rust-format
+msgid "YouTube Music does not take {extension} files. It takes {formats}."
+msgstr ""
+"YouTube Music n'accepte pas les fichiers {extension}. Formats acceptés : "
+"{formats}."
+
+#: src/player.rs:99
+msgid "Could not load this track"
+msgstr "Impossible de charger cette piste"
+
+#: src/player.rs:502
+msgid "Couldn't update rating"
+msgstr "Impossible de mettre à jour la note"
+
+#: src/player.rs:1137
+msgid "Offline mode is on, and this song is not downloaded"
+msgstr "Le mode hors ligne est activé et ce titre n'est pas téléchargé"
+
+#: src/player.rs:1172
+msgid "Waiting for the network…"
+msgstr "En attente du réseau…"
+
+#: src/player.rs:1184
+msgid "No network, playback stopped"
+msgstr "Pas de réseau, lecture arrêtée"
+
+#: src/player.rs:1837
+msgid "Radio"
+msgstr "Radio"
+
+#: src/player.rs:1837
+#, rust-format
+msgid "Radio of {seed_name}"
+msgstr "Radio de {seed_name}"
+
+#: src/scrobbler.rs:640
+msgid "This build has no Last.fm API credentials"
+msgstr "Cette version ne contient pas d'identifiants API Last.fm"
+
+#: src/scrobbler.rs:645
+msgid "Last.fm returned no token"
+msgstr "Last.fm n'a renvoyé aucun jeton"
+
+#. Translators: follows the service name and a colon, as in "ListenBrainz: user token rejected".
+#: src/scrobbler.rs:686
+msgid "user token rejected"
+msgstr "jeton utilisateur refusé"
+
+#: src/scrobbler.rs:742
+msgid "Enter your ListenBrainz user token"
+msgstr "Saisissez votre jeton utilisateur ListenBrainz"
+
+#. Translators: follows the service name and a colon, as in "ListenBrainz: that token is not valid".
+#: src/scrobbler.rs:755 src/scrobbler.rs:762
+msgid "that token is not valid"
+msgstr "ce jeton ne semble pas valide"
+
+#. Translators: follows the service name and a colon, as in "Last.fm: unknown error".
+#: src/scrobbler.rs:855
+msgid "unknown error"
+msgstr "erreur inconnue"
+
+#: src/tray.rs:191 src/ui/player_bar.rs:553
+msgid "Pause"
+msgstr "Pause"
+
+#: src/tray.rs:191 src/ui/context_menu.rs:309 src/ui/pages/artist.rs:189
+#: src/ui/pages/history.rs:367 src/ui/pages/playlist.rs:189
+#: src/ui/player_bar.rs:165 src/ui/player_bar.rs:555
+msgid "Play"
+msgstr "Lire"
+
+#: src/tray.rs:195
+msgid "Show Mixtapes"
+msgstr "Afficher Mixtapes"
+
+#: src/tray.rs:196 src/ui/window.rs:2386 src/ui/window.rs:2983
+msgid "Quit"
+msgstr "Quitter"
+
+#: src/ui/context_menu.rs:118
+#, rust-format
+msgid "Play {n} Next"
+msgid_plural "Play {n} Next"
+msgstr[0] "Lire {n} ensuite"
+msgstr[1] "Lire {n} ensuite"
+
+#: src/ui/context_menu.rs:118 src/ui/context_menu.rs:309
+#: src/ui/pages/playlist.rs:1842
+msgid "Play Next"
+msgstr "Lire après"
+
+#: src/ui/context_menu.rs:121 src/ui/context_menu.rs:469
+#: src/ui/pages/playlist.rs:1870
+#, rust-format
+msgid "Playing {n} track next"
+msgid_plural "Playing {n} tracks next"
+msgstr[0] "Lecture de {n} piste ensuite"
+msgstr[1] "Lecture de {n} pistes ensuite"
+
+#: src/ui/context_menu.rs:121
+msgid "Playing next"
+msgstr "Lecture ensuite"
+
+#: src/ui/context_menu.rs:127
+#, rust-format
+msgid "Add {n} to Queue"
+msgid_plural "Add {n} to Queue"
+msgstr[0] "Ajouter {n} à la file d'attente"
+msgstr[1] "Ajouter {n} à la file d'attente"
+
+#: src/ui/context_menu.rs:127 src/ui/context_menu.rs:309
+#: src/ui/pages/playlist.rs:1843
+msgid "Add to Queue"
+msgstr "Ajouter à la file d'attente"
+
+#: src/ui/context_menu.rs:130 src/ui/context_menu.rs:473
+#: src/ui/pages/playlist.rs:1879
+#, rust-format
+msgid "Added {n} track to queue"
+msgid_plural "Added {n} tracks to queue"
+msgstr[0] "{n} piste ajoutée à la file d'attente"
+msgstr[1] "{n} pistes ajoutées à la file d'attente"
+
+#: src/ui/context_menu.rs:130
+msgid "Added to queue"
+msgstr "Ajouté à la file d'attente"
+
+#: src/ui/context_menu.rs:139 src/ui/context_menu.rs:328
+#: src/ui/context_menu.rs:335
+msgid "Go to Artist"
+msgstr "Aller à l'artiste"
+
+#: src/ui/context_menu.rs:141
+#, rust-format
+msgid "Artist pages not ported yet ({name})"
+msgstr "Les pages d'artistes ne sont pas encore portées ({name})"
+
+#: src/ui/context_menu.rs:150
+msgid "Go to Album"
+msgstr "Aller à l'album"
+
+#: src/ui/context_menu.rs:152
+#, rust-format
+msgid "Album pages not ported yet ({name})"
+msgstr "Les pages d'albums ne sont pas encore portées ({name})"
+
+#: src/ui/context_menu.rs:161 src/ui/context_menu.rs:340
+#: src/ui/pages/artist.rs:205 src/ui/pages/playlist.rs:1848
+msgid "Start Radio"
+msgstr "Démarrer la radio"
+
+#: src/ui/context_menu.rs:163 src/ui/context_menu.rs:491
+#: src/ui/context_menu.rs:512 src/ui/pages/playlist.rs:1888
+msgid "Starting radio..."
+msgstr "Démarrage de la radio..."
+
+#: src/ui/context_menu.rs:170
+#, rust-format
+msgid "Add {n} to Playlist…"
+msgid_plural "Add {n} to Playlist…"
+msgstr[0] "Ajouter {n} à la playlist…"
+msgstr[1] "Ajouter {n} à la playlist…"
+
+#: src/ui/context_menu.rs:170
+msgid "Add to Playlist…"
+msgstr "Ajouter à la playlist…"
+
+#: src/ui/context_menu.rs:185
+#, rust-format
+msgid "Remove {n} Download"
+msgid_plural "Remove {n} Downloads"
+msgstr[0] "Supprimer {n} téléchargement"
+msgstr[1] "Supprimer {n} téléchargements"
+
+#: src/ui/context_menu.rs:190
+#, rust-format
+msgid "Download {n} Song"
+msgid_plural "Download {n} Songs"
+msgstr[0] "Télécharger {n} titre"
+msgstr[1] "Télécharger {n} titres"
+
+#: src/ui/context_menu.rs:196
+msgid "Remove Download"
+msgstr "Supprimer le téléchargement"
+
+#: src/ui/context_menu.rs:198
+msgid "Download removed"
+msgstr "Téléchargement supprimé"
+
+#: src/ui/context_menu.rs:203
+msgid "Download"
+msgstr "Télécharger"
+
+#: src/ui/context_menu.rs:212
+msgid "Refresh Metadata"
+msgstr "Actualiser les métadonnées"
+
+#: src/ui/context_menu.rs:223 src/ui/context_menu.rs:353
+#: src/ui/pages/playlist.rs:1851
+msgid "Copy Link"
+msgstr "Copier le lien"
+
+#: src/ui/context_menu.rs:227 src/ui/context_menu.rs:355
+msgid "Link copied"
+msgstr "Lien copié"
+
+#: src/ui/context_menu.rs:238
+#, rust-format
+msgid "Remove {n} Download?"
+msgid_plural "Remove {n} Downloads?"
+msgstr[0] "Supprimer {n} téléchargement ?"
+msgstr[1] "Supprimer {n} téléchargements ?"
+
+#: src/ui/context_menu.rs:238
+msgid ""
+"The files are deleted from this device. The songs stay in your library and "
+"playlists."
+msgstr ""
+"Les fichiers sont supprimés de cet appareil. Les titres restent dans votre "
+"bibliothèque et vos playlists."
+
+#: src/ui/context_menu.rs:239 src/ui/crop_dialog.rs:146
+#: src/ui/download_queue.rs:88 src/ui/pages/library.rs:1074
+#: src/ui/pages/library.rs:1112 src/ui/pages/playlist.rs:2466
+#: src/ui/pages/playlist.rs:2642 src/ui/playlist_ops.rs:50
+#: src/ui/preferences.rs:587 src/ui/preferences.rs:949
+#: src/ui/preferences.rs:1007 src/ui/preferences.rs:1101
+#: src/ui/widgets/lyrics_view.rs:765
+msgid "Cancel"
+msgstr "Annuler"
+
+#: src/ui/context_menu.rs:240
+msgid "Remove"
+msgstr "Supprimer"
+
+#: src/ui/context_menu.rs:252
+#, rust-format
+msgid "Removed {n} download"
+msgid_plural "Removed {n} downloads"
+msgstr[0] "{n} téléchargement supprimé"
+msgstr[1] "{n} téléchargements supprimés"
+
+#: src/ui/context_menu.rs:317 src/ui/pages/playlist.rs:1854
+msgid "Remove All Downloads"
+msgstr "Supprimer tous les téléchargements"
+
+#: src/ui/context_menu.rs:326
+msgid "Open Album"
+msgstr "Ouvrir l'album"
+
+#: src/ui/context_menu.rs:327
+msgid "Open Playlist"
+msgstr "Ouvrir la playlist"
+
+#: src/ui/context_menu.rs:419 src/ui/context_menu.rs:434
+#: src/ui/pages/playlist.rs:1910
+msgid "Nothing here is downloaded"
+msgstr "Rien n'est téléchargé ici"
+
+#: src/ui/context_menu.rs:447 src/ui/pages/playlist.rs:800
+msgid "Loading..."
+msgstr "Chargement..."
+
+#: src/ui/context_menu.rs:461
+msgid "Nothing to play"
+msgstr "Rien à lire"
+
+#: src/ui/context_menu.rs:505 src/ui/context_menu.rs:520
+#: src/ui/context_menu.rs:526
+msgid "Radio unavailable"
+msgstr "Radio indisponible"
+
+#: src/ui/context_menu.rs:533
+msgid "Refreshing metadata..."
+msgstr "Actualisation des métadonnées..."
+
+#: src/ui/context_menu.rs:543
+msgid "Metadata refreshed"
+msgstr "Métadonnées actualisées"
+
+#: src/ui/context_menu.rs:545
+msgid "No metadata found"
+msgstr "Aucune métadonnée trouvée"
+
+#: src/ui/context_menu.rs:549
+msgid "Failed to refresh metadata"
+msgstr "Échec de l'actualisation des métadonnées"
+
+#: src/ui/cover_view.rs:70 src/ui/expanded_player.rs:65
+#: src/ui/expanded_player.rs:229
+msgid "Player"
+msgstr "Lecteur"
+
+#: src/ui/cover_view.rs:77 src/ui/expanded_player.rs:65
+#: src/ui/expanded_player.rs:246 src/ui/preferences_lyrics.rs:120
+msgid "Lyrics"
+msgstr "Paroles"
+
+#: src/ui/cover_view.rs:114 src/ui/cover_view.rs:528
+#: src/ui/expanded_player.rs:138 src/ui/expanded_player.rs:479
+#: src/ui/player_bar.rs:124 src/ui/player_bar.rs:448
+msgid "Not Playing"
+msgstr "Aucune lecture"
+
+#: src/ui/cover_view.rs:246 src/ui/player_bar.rs:341
+msgid "Collapse player"
+msgstr "Cacher le lecteur"
+
+#: src/ui/cover_view.rs:253 src/ui/expanded_player.rs:65
+#: src/ui/expanded_player.rs:240
+msgid "Queue"
+msgstr "File d'attente"
+
+#: src/ui/cover_view.rs:605 src/ui/expanded_player.rs:552
+#: src/ui/preferences.rs:548
+msgid "Stream Info (Debug)"
+msgstr "Infos du flux (Débogage)"
+
+#: src/ui/crop_dialog.rs:48
+msgid "Edit Playlist Cover"
+msgstr "Modifier la pochette de la playlist"
+
+#: src/ui/crop_dialog.rs:52
+msgid "Crop Playlist Cover"
+msgstr "Recadrer la pochette de la playlist"
+
+#: src/ui/crop_dialog.rs:57
+msgid "Select the square area you want to use."
+msgstr "Sélectionnez la zone carrée à utiliser."
+
+#: src/ui/crop_dialog.rs:152
+msgid "Save & Use PNG"
+msgstr "Enregistrer et utiliser en PNG"
+
+#. Translators: status of a download waiting for its turn.
+#: src/ui/download_queue.rs:81
+msgid "Queued"
+msgstr "En file d'attente"
+
+#: src/ui/download_queue.rs:108
+msgid "Downloading"
+msgstr "Téléchargement"
+
+#. Translators: download progress, {percent} is a number from 0 to 100.
+#: src/ui/download_queue.rs:121
+#, rust-format
+msgid "{percent}%"
+msgstr "{percent} %"
+
+#. Translators: status of a finished download.
+#. Translators: title of the last setup step, the setup is finished.
+#: src/ui/download_queue.rs:129 src/ui/onboarding.rs:351
+msgid "Done"
+msgstr "Terminé"
+
+#: src/ui/download_queue.rs:130
+msgid "Cancelled"
+msgstr "Annulé"
+
+#: src/ui/download_queue.rs:131
+msgid "Failed"
+msgstr "Échec"
+
+#: src/ui/expanded_player.rs:733
+msgid "Stream Info"
+msgstr "Infos du flux"
+
+#: src/ui/expanded_player.rs:734
+msgid "Close"
+msgstr "Fermer"
+
+#: src/ui/expanded_player.rs:751
+msgid "Stream info copied"
+msgstr "Infos du flux copiées"
+
+#: src/ui/like_button.rs:33 src/ui/like_button.rs:167
+msgid "Dislike"
+msgstr "Je n'aime pas ceci"
+
+#: src/ui/like_button.rs:167
+msgid "Remove Dislike"
+msgstr "Ne pas marquer comme « Je n'aime pas »"
+
+#: src/ui/like_button.rs:183
+msgid "Unlike (Hold or right-click for Dislike)"
+msgstr "Retirer le like (Maintenir ou clic droit pour « Je n'aime pas »)"
+
+#: src/ui/like_button.rs:184
+msgid "Disliked (Hold or right-click to remove)"
+msgstr "Marqué comme « Je n'aime pas » (Maintenir ou clic droit pour retirer)"
+
+#: src/ui/like_button.rs:185
+msgid "Like (Hold or right-click for Dislike)"
+msgstr "Liker (Maintenir ou clic droit pour « Je n'aime pas »)"
+
+#: src/ui/login.rs:44 src/ui/login.rs:279
+msgid "Sign in to YouTube Music"
+msgstr "Se connecter à YouTube Music"
+
+#: src/ui/login.rs:49 src/ui/login.rs:286
+msgid "Skip"
+msgstr "Passer"
+
+#: src/ui/login.rs:174 src/ui/login.rs:434
+#, rust-format
+msgid "Could not read cookies: {err}"
+msgstr "Impossible de lire les cookies : {err}"
+
+#: src/ui/login.rs:180
+msgid "Not signed in yet, the session has no SAPISID cookie."
+msgstr "Pas encore connecté, la session n'a pas de cookie SAPISID."
+
+#: src/ui/login.rs:193 src/ui/login.rs:444
+msgid "Signing in..."
+msgstr "Connexion en cours..."
+
+#: src/ui/login.rs:197 src/ui/login.rs:449
+msgid "Signed in."
+msgstr "Connecté."
+
+#: src/ui/login.rs:202 src/ui/login.rs:457
+msgid "The server did not accept the session. Try again."
+msgstr "Le serveur n'a pas accepté la session. Merci de réessayer."
+
+#: src/ui/login.rs:372 src/ui/login.rs:404
+msgid "The sign-in page could not be shown."
+msgstr "La page de connexion n'a pas pu s'afficher."
+
+#: src/ui/login.rs:404
+msgid "The sign-in page could not be shown. Is the WebView2 runtime installed?"
+msgstr ""
+"La page de connexion n'a pas pu s'afficher. Avez-vous installé le runtime WebView2 ?"
+
+#: src/ui/onboarding.rs:56 src/ui/onboarding.rs:127
+msgid "Welcome"
+msgstr "Bienvenue"
+
+#: src/ui/onboarding.rs:110
+msgid "Welcome to Mixtapes"
+msgstr "Bienvenue dans Mixtapes !"
+
+#: src/ui/onboarding.rs:112
+msgid "Get Started"
+msgstr "Commencer"
+
+#: src/ui/onboarding.rs:120
+msgid "Skip Setup"
+msgstr "Annuler la configuration"
+
+#: src/ui/onboarding.rs:131
+msgid "Your YouTube Music Account"
+msgstr "Votre compte YouTube Music"
+
+#: src/ui/onboarding.rs:131
+msgid ""
+"Sign in for your library, likes, playlists and uploads. Without an account "
+"you still get search, radio, downloads, and playlists and likes kept on this "
+"device."
+msgstr ""
+"Connectez-vous pour accéder à votre bibliothèque, vos likes, vos playlists et "
+"vos imports. Sans compte, vous gardez la recherche, la radio, les "
+"téléchargements ainsi que les playlists et likes enregistrés sur cet "
+"appareil."
+
+#: src/ui/onboarding.rs:134
+msgid "Sign in with Google"
+msgstr "Se connecter avec Google"
+
+#: src/ui/onboarding.rs:143
+msgid "Continue Without an Account"
+msgstr "Continuer sans compte"
+
+#: src/ui/onboarding.rs:152 src/ui/preferences.rs:165 src/ui/window.rs:2556
+msgid "Account"
+msgstr "Compte"
+
+#: src/ui/onboarding.rs:163 src/ui/preferences.rs:200 src/ui/preferences.rs:232
+#: src/ui/window.rs:577
+msgid "Signed in"
+msgstr "Connecté"
+
+#: src/ui/onboarding.rs:195
+msgid "Which Channel?"
+msgstr "Quelle chaîne ?"
+
+#: src/ui/onboarding.rs:195
+msgid ""
+"Your Google account has more than one channel. Pick the one whose library "
+"Mixtapes should show. You can change this under Preferences."
+msgstr ""
+"Votre compte Google possède plusieurs chaînes. Choisissez celle dont "
+"Mixtapes doit afficher la bibliothèque. Vous pourrez modifier ce choix dans "
+"les Préférences."
+
+#: src/ui/onboarding.rs:226 src/ui/preferences.rs:255
+msgid "Channel"
+msgstr "Chaîne"
+
+#: src/ui/onboarding.rs:249 src/ui/preferences.rs:342
+msgid "Could not switch the channel"
+msgstr "Impossible de changer de chaîne"
+
+#: src/ui/onboarding.rs:260
+msgid "A Few Settings"
+msgstr "Quelques réglages"
+
+#: src/ui/onboarding.rs:261
+msgid "Each of these lives under Preferences too."
+msgstr "Chacune de ces options se trouve également dans les Préférences."
+
+#: src/ui/onboarding.rs:265 src/ui/preferences.rs:778
+msgid "Discord Rich Presence"
+msgstr "Discord Rich Presence"
+
+#: src/ui/onboarding.rs:265
+msgid "Show what you're listening to on your Discord profile"
+msgstr "Afficher ce que vous écoutez sur votre profil Discord"
+
+#: src/ui/onboarding.rs:279 src/ui/preferences.rs:1035
+msgid "Scrobbling"
+msgstr "Scrobbling"
+
+#: src/ui/onboarding.rs:279
+msgid ""
+"Submit your plays to Last.fm or ListenBrainz. Connect an account under "
+"Preferences."
+msgstr ""
+"Envoyez vos écoutes à Last.fm ou ListenBrainz. Connectez un compte dans vos "
+"Préférences."
+
+#: src/ui/onboarding.rs:289 src/ui/preferences.rs:655
+msgid "Dynamic Cover Color"
+msgstr "Couleur de pochette dynamique"
+
+#: src/ui/onboarding.rs:289
+msgid "Match the accent color to the cover of the playing song"
+msgstr "Adapter la couleur d'accentuation à celle de la pochette du titre en cours de lecture"
+
+#: src/ui/onboarding.rs:302 src/ui/preferences.rs:640
+msgid "Blurred Cover Background"
+msgstr "Arrière-plan flouté de pochette"
+
+#: src/ui/onboarding.rs:302
+msgid "Use the cover as a blurred window background"
+msgstr "Utiliser la pochette comme arrière-plan flouté de la fenêtre"
+
+#: src/ui/onboarding.rs:315 src/ui/preferences.rs:464
+msgid "Release Notes After Updates"
+msgstr "Notes de version après les mises à jour"
+
+#: src/ui/onboarding.rs:315 src/ui/preferences.rs:464
+msgid "Open what's new once for each new version"
+msgstr "Afficher les nouveautés une fois pour chaque nouvelle version"
+
+#: src/ui/onboarding.rs:323
+msgid "Continue"
+msgstr "Continuer"
+
+#: src/ui/onboarding.rs:334
+msgid "Settings"
+msgstr "Paramètres"
+
+#: src/ui/onboarding.rs:338
+msgid "You're All Set"
+msgstr "Tout est prêt"
+
+#: src/ui/onboarding.rs:338
+msgid ""
+"Preferences, keyboard shortcuts and the release notes are in the main menu."
+msgstr ""
+"Les préférences, les raccourcis clavier et les notes de version se trouvent "
+"dans le menu principal."
+
+#: src/ui/onboarding.rs:340
+msgid "Start Listening"
+msgstr "Commencer l'écoute"
+
+#: src/ui/onboarding.rs:347
+msgid "Mixtapes is free. If you like it, you can support my work."
+msgstr ""
+"Mixtapes est gratuit. Si vous l'appréciez, vous pouvez soutenir mon travail."
+
+#. Translators: {title} is the name of a row of categories, like Genres
+#: src/ui/pages/all_moods.rs:68
+#, rust-format
+msgid "All {title}"
+msgstr "Tout : {title}"
+
+#: src/ui/pages/artist.rs:166
+msgid "Artist Name"
+msgstr "Nom de l'artiste"
+
+#: src/ui/pages/artist.rs:213 src/ui/pages/artist.rs:1174
+msgid "Subscribe"
+msgstr "S'abonner"
+
+#: src/ui/pages/artist.rs:228 src/ui/pages/artist.rs:473
+#: src/ui/pages/artist.rs:1190 src/ui/pages/playlist.rs:177
+#: src/ui/pages/playlist.rs:1348 src/ui/pages/playlist.rs:1369
+msgid "Read more"
+msgstr "Lire la suite"
+
+#: src/ui/pages/artist.rs:455 src/ui/pages/artist.rs:849
+#: src/ui/player_bar.rs:472
+msgid "Unknown Artist"
+msgstr "Artiste inconnu"
+
+#. Translators: {count} is a short number YouTube sends, like 1.2M
+#: src/ui/pages/artist.rs:493 src/ui/pages/library.rs:874
+#, rust-format
+msgid "{count} subscribers"
+msgstr "{count} abonnés"
+
+#: src/ui/pages/artist.rs:547
+msgid "Top Songs"
+msgstr "Meilleurs titres"
+
+#: src/ui/pages/artist.rs:550 src/ui/pages/explore.rs:614
+#: src/ui/pages/library.rs:108 src/ui/pages/library.rs:116
+msgid "Albums"
+msgstr "Albums"
+
+#: src/ui/pages/artist.rs:553
+msgid "Singles & EPs"
+msgstr "Singles et EP"
+
+#: src/ui/pages/artist.rs:556 src/ui/pages/explore.rs:619
+msgid "Videos"
+msgstr "Vidéos"
+
+#: src/ui/pages/artist.rs:559 src/ui/pages/explore.rs:608
+#: src/ui/pages/explore.rs:609 src/ui/pages/library.rs:107
+msgid "Playlists"
+msgstr "Playlists"
+
+#: src/ui/pages/artist.rs:562
+msgid "Featured On"
+msgstr "Apparaît dans"
+
+#: src/ui/pages/artist.rs:565
+msgid "Fans Might Also Like"
+msgstr "Les fans apprécient aussi"
+
+#: src/ui/pages/artist.rs:650
+msgid "Load More"
+msgstr "Charger plus"
+
+#: src/ui/pages/artist.rs:1019 src/ui/pages/category.rs:287
+#: src/ui/pages/discography.rs:264
+msgid "Copy JSON (Debug)"
+msgstr "Copier le JSON (Débogage)"
+
+#: src/ui/pages/artist.rs:1170 src/ui/pages/library.rs:1006
+msgid "Unsubscribe"
+msgstr "Se désabonner"
+
+#: src/ui/pages/artist.rs:1186 src/ui/pages/playlist.rs:1366
+msgid "Show less"
+msgstr "Afficher moins"
+
+#: src/ui/pages/artist.rs:1203
+msgid "Copy Banner URL"
+msgstr "Copier l'URL de la bannière"
+
+#: src/ui/pages/category.rs:264 src/ui/pages/mod.rs:113
+msgid "View All"
+msgstr "Tout afficher"
+
+#: src/ui/pages/explore.rs:80
+msgid "Searching..."
+msgstr "Recherche en cours..."
+
+#: src/ui/pages/explore.rs:188 src/ui/pages/explore.rs:711
+#: src/ui/pages/home.rs:83
+msgid "Loading…"
+msgstr "Chargement…"
+
+#: src/ui/pages/explore.rs:220 src/ui/pages/home.rs:192
+msgid "You're offline"
+msgstr "Vous êtes hors ligne"
+
+#: src/ui/pages/explore.rs:220
+msgid ""
+"Explore requires an internet connection.\n"
+"Your downloaded songs are still available."
+msgstr ""
+"Explorer nécessite une connexion internet.\n"
+"Vos titres téléchargés restent disponibles."
+
+#: src/ui/pages/explore.rs:248
+msgid "Couldn't load Explore"
+msgstr "Impossible de charger Explorer"
+
+#: src/ui/pages/explore.rs:249 src/ui/pages/home.rs:216
+msgid "Retry"
+msgstr "Réessayer"
+
+#: src/ui/pages/explore.rs:275
+msgid "Podcasts"
+msgstr "Podcasts"
+
+#: src/ui/pages/explore.rs:281
+msgid "Moods & Moments"
+msgstr "Ambiances et moments"
+
+#: src/ui/pages/explore.rs:282 src/ui/pages/explore.rs:362
+msgid "Genres"
+msgstr "Genres"
+
+#: src/ui/pages/explore.rs:282
+msgid "For You & Genres"
+msgstr "Pour vous et genres"
+
+#: src/ui/pages/explore.rs:284
+msgid "Moods & Genres"
+msgstr "Ambiances et genres"
+
+#: src/ui/pages/explore.rs:287
+msgid "New Albums & Singles"
+msgstr "Nouveaux albums et singles"
+
+#: src/ui/pages/explore.rs:288
+msgid "New Music Videos"
+msgstr "Nouveaux clips"
+
+#: src/ui/pages/explore.rs:289 src/ui/pages/explore.rs:380
+msgid "Trending"
+msgstr "Tendances"
+
+#: src/ui/pages/explore.rs:372
+msgid "Charts"
+msgstr "Classements"
+
+#: src/ui/pages/explore.rs:381
+msgid "Daily"
+msgstr "Quotidien"
+
+#: src/ui/pages/explore.rs:382
+msgid "Weekly"
+msgstr "Hebdomadaire"
+
+#: src/ui/pages/explore.rs:383
+msgid "Genre Charts"
+msgstr "Classements par genre"
+
+#: src/ui/pages/explore.rs:384
+msgid "Top Artists"
+msgstr "Meilleurs artistes"
+
+#: src/ui/pages/explore.rs:538
+#, rust-format
+msgid "Search failed: {err}"
+msgstr "Échec de la recherche : {err}"
+
+#: src/ui/pages/explore.rs:563
+msgid "No results"
+msgstr "Aucun résultat"
+
+#: src/ui/pages/explore.rs:563
+#, rust-format
+msgid "Nothing found for \"{query}\""
+msgstr "Aucun résultat pour « {query} »"
+
+#: src/ui/pages/explore.rs:588
+msgid "Main"
+msgstr "Principal"
+
+#: src/ui/pages/explore.rs:591
+msgid "Top Result"
+msgstr "Meilleur résultat"
+
+#: src/ui/pages/explore.rs:597
+msgid "Relevant Results"
+msgstr "Résultats pertinents"
+
+#: src/ui/pages/explore.rs:600 src/ui/pages/explore.rs:601
+msgid "Songs"
+msgstr "Titres"
+
+#: src/ui/pages/explore.rs:604 src/ui/pages/explore.rs:605
+#: src/ui/pages/library.rs:109 src/ui/pages/library.rs:117
+msgid "Artists"
+msgstr "Artistes"
+
+#: src/ui/pages/explore.rs:608
+msgid "Community Playlists"
+msgstr "Playlists communautaires"
+
+#: src/ui/pages/explore.rs:612
+msgid "Other results"
+msgstr "Autres résultats"
+
+#: src/ui/pages/explore.rs:612
+msgid "Other"
+msgstr "Autres"
+
+#: src/ui/pages/explore.rs:622
+msgid "More results"
+msgstr "Plus de résultats"
+
+#: src/ui/pages/explore.rs:705 src/ui/pages/explore.rs:732
+msgid "Show More"
+msgstr "Afficher plus"
+
+#: src/ui/pages/explore.rs:724
+msgid "Could not load more results"
+msgstr "Impossible de charger plus de résultats"
+
+#. Translators: the name of a queue started from the search results, {query} is what was searched for.
+#: src/ui/pages/explore.rs:777
+#, rust-format
+msgid "Search: {query}"
+msgstr "Recherche : {query}"
+
+#: src/ui/pages/history.rs:20
+msgid "Your listening history will appear here after you play something."
+msgstr "Votre historique d'écoute apparaîtra ici après avoir lancé un titre."
+
+#: src/ui/pages/history.rs:21
+msgid ""
+"Songs you play without signing in appear here. They stay on this device."
+msgstr ""
+"Les titres lus sans connexion apparaissent ici. Ils restent sur cet appareil."
+
+#: src/ui/pages/history.rs:73 src/ui/pages/history.rs:113 src/ui/window.rs:1337
+#: src/ui/window.rs:2571
+msgid "Listening History"
+msgstr "Historique d'écoute"
+
+#: src/ui/pages/history.rs:90
+msgid "Loading history..."
+msgstr "Chargement de l'historique..."
+
+#: src/ui/pages/history.rs:185
+msgid "History requires an internet connection."
+msgstr "L'historique nécessite une connexion internet."
+
+#. Translators: moves the lyrics earlier against the song.
+#: src/ui/pages/history.rs:225 src/ui/widgets/lyrics_view.rs:333
+msgid "Earlier"
+msgstr "Plus tôt"
+
+#: src/ui/pages/history.rs:274
+msgid "No songs match your search"
+msgstr "Aucun titre ne correspond à votre recherche"
+
+#: src/ui/pages/history.rs:374 src/ui/pages/history.rs:385
+msgid "Remove from History"
+msgstr "Retirer de l'historique"
+
+#: src/ui/pages/history.rs:441
+msgid "Yesterday"
+msgstr "Hier"
+
+#: src/ui/pages/history.rs:442
+msgid "This week"
+msgstr "Cette semaine"
+
+#: src/ui/pages/history.rs:443
+msgid "Last week"
+msgstr "La semaine dernière"
+
+#: src/ui/pages/home.rs:90 src/ui/pages/home.rs:293 src/ui/window.rs:172
+msgid "Home"
+msgstr "Accueil"
+
+#: src/ui/pages/home.rs:90
+msgid "Your music feed will appear here."
+msgstr "Votre flux musical apparaîtra ici."
+
+#: src/ui/pages/home.rs:192
+msgid ""
+"Home requires an internet connection.\n"
+"Your downloaded songs are still available."
+msgstr ""
+"L'accueil nécessite une connexion internet.\n"
+"Vos titres téléchargés restent disponibles."
+
+#: src/ui/pages/home.rs:205
+msgid "Couldn't load Home"
+msgstr "Impossible de charger l'accueil"
+
+#: src/ui/pages/home.rs:205
+msgid "Try refreshing in a moment."
+msgstr "Réessayez dans un instant."
+
+#: src/ui/pages/library.rs:76 src/ui/pages/library.rs:113 src/ui/window.rs:178
+msgid "Library"
+msgstr "Bibliothèque"
+
+#: src/ui/pages/library.rs:77 src/ui/pages/library.rs:122
+msgid "Uploads"
+msgstr "Imports"
+
+#: src/ui/pages/library.rs:91
+msgid "All Uploaded Songs"
+msgstr "Tous les titres importés"
+
+#: src/ui/pages/library.rs:93 src/ui/upload_queue.rs:74 src/ui/window.rs:2570
+msgid "Upload Songs"
+msgstr "Importer des titres"
+
+#: src/ui/pages/library.rs:102 src/ui/playlist_ops.rs:115
+msgid "New Playlist"
+msgstr "Nouvelle playlist"
+
+#: src/ui/pages/library.rs:120
+msgid "No uploaded music"
+msgstr "Aucune musique importée"
+
+#: src/ui/pages/library.rs:127
+msgid "Refreshing Library..."
+msgstr "Actualisation de la bibliothèque..."
+
+#: src/ui/pages/library.rs:128
+msgid "Loading uploads..."
+msgstr "Chargement des imports..."
+
+#: src/ui/pages/library.rs:493
+msgid "Switch to list view"
+msgstr "Passer en vue liste"
+
+#: src/ui/pages/library.rs:496
+msgid "Switch to grid view"
+msgstr "Passer en vue grille"
+
+#: src/ui/pages/library.rs:721
+msgid "Recent"
+msgstr "Récents"
+
+#: src/ui/pages/library.rs:721
+msgid "Oldest"
+msgstr "Plus anciens"
+
+#: src/ui/pages/library.rs:721
+msgid "Name (A-Z)"
+msgstr "Nom (A-Z)"
+
+#: src/ui/pages/library.rs:721
+msgid "Name (Z-A)"
+msgstr "Nom (Z-A)"
+
+#: src/ui/pages/library.rs:793 src/ui/preferences.rs:1161
+msgid "Downloads"
+msgstr "Téléchargements"
+
+#: src/ui/pages/library.rs:793
+msgid "Downloaded songs"
+msgstr "Titres téléchargés"
+
+#: src/ui/pages/library.rs:907
+msgid "Automatic Playlist"
+msgstr "Playlist automatique"
+
+#: src/ui/pages/library.rs:993 src/ui/pages/library.rs:1019
+#: src/ui/pages/playlist.rs:1857
+msgid "Delete Playlist"
+msgstr "Supprimer la playlist"
+
+#: src/ui/pages/library.rs:998 src/ui/pages/library.rs:1022
+#: src/ui/pages/playlist.rs:1816
+msgid "Remove from Library"
+msgstr "Retirer de la bibliothèque"
+
+#: src/ui/pages/library.rs:1000 src/ui/pages/library.rs:1031
+#: src/ui/pages/playlist.rs:2018 src/ui/pages/playlist.rs:2039
+msgid "Removed from library"
+msgstr "Retiré de la bibliothèque"
+
+#: src/ui/pages/library.rs:1015
+msgid "Delete Album"
+msgstr "Supprimer l'album"
+
+#: src/ui/pages/library.rs:1036 src/ui/pages/playlist.rs:2049
+msgid "Failed to remove"
+msgstr "Échec de la suppression"
+
+#: src/ui/pages/library.rs:1071 src/ui/pages/playlist.rs:2465
+msgid "Delete Upload?"
+msgstr "Supprimer l'import ?"
+
+#: src/ui/pages/library.rs:1072 src/ui/pages/playlist.rs:2465
+#, rust-format
+msgid ""
+"Are you sure you want to delete \"{title}\"?\n"
+"This cannot be undone."
+msgstr ""
+"Voulez-vous vraiment supprimer « {title} » ?\n"
+"Cette action est irréversible."
+
+#: src/ui/pages/library.rs:1092
+msgid "Upload deleted"
+msgstr "Import supprimé"
+
+#: src/ui/pages/library.rs:1097
+msgid "Failed to delete the upload"
+msgstr "Impossible de supprimer l'import"
+
+#: src/ui/pages/library.rs:1109 src/ui/pages/playlist.rs:2641
+msgid "Delete Playlist?"
+msgstr "Supprimer la playlist ?"
+
+#: src/ui/pages/library.rs:1110 src/ui/pages/playlist.rs:2641
+#, rust-format
+msgid ""
+"Are you sure you want to delete \"{title}\"?\n"
+"This action cannot be undone."
+msgstr ""
+"Voulez-vous vraiment supprimer « {title} » ?\n"
+"Cette action est irréversible."
+
+#: src/ui/pages/library.rs:1125 src/ui/pages/library.rs:1136
+msgid "Playlist deleted"
+msgstr "Playlist supprimée"
+
+#: src/ui/pages/library.rs:1141
+msgid "Failed to delete the playlist"
+msgstr "Impossible de supprimer la playlist"
+
+#: src/ui/pages/mod.rs:115
+#, rust-format
+msgid "View All {title}"
+msgstr "Tout afficher : {title}"
+
+#: src/ui/pages/playlist.rs:36
+msgid "Default"
+msgstr "Par défaut"
+
+#: src/ui/pages/playlist.rs:36
+msgid "Title (A-Z)"
+msgstr "Titre (A-Z)"
+
+#: src/ui/pages/playlist.rs:36
+msgid "Artist (A-Z)"
+msgstr "Artiste (A-Z)"
+
+#: src/ui/pages/playlist.rs:36
+msgid "Album (A-Z)"
+msgstr "Album (A-Z)"
+
+#: src/ui/pages/playlist.rs:36
+msgid "Duration"
+msgstr "Durée"
+
+#: src/ui/pages/playlist.rs:36
+msgid "Most viewed"
+msgstr "Les plus vus"
+
+#: src/ui/pages/playlist.rs:36
+msgid "Recently added"
+msgstr "Ajouts récents"
+
+#: src/ui/pages/playlist.rs:174
+msgid "Playlist Title"
+msgstr "Titre de la playlist"
+
+#: src/ui/pages/playlist.rs:195 src/ui/pages/playlist.rs:1816
+msgid "Add to Library"
+msgstr "Ajouter à la bibliothèque"
+
+#: src/ui/pages/playlist.rs:198
+msgid "More Options"
+msgstr "Plus d'options"
+
+#: src/ui/pages/playlist.rs:213
+msgid "Toggle sort direction"
+msgstr "Inverser le sens du tri"
+
+#: src/ui/pages/playlist.rs:217
+msgid "Select multiple songs"
+msgstr "Sélectionner plusieurs titres"
+
+#: src/ui/pages/playlist.rs:229
+#, rust-format
+msgid "{n} selected"
+msgid_plural "{n} selected"
+msgstr[0] "{n} sélectionné"
+msgstr[1] "{n} sélectionnés"
+
+#: src/ui/pages/playlist.rs:231
+msgid "Play selected"
+msgstr "Lire la sélection"
+
+#: src/ui/pages/playlist.rs:233
+msgid "Add selected to playlist"
+msgstr "Ajouter la sélection à une playlist"
+
+#: src/ui/pages/playlist.rs:235
+msgid "Remove selected from playlist"
+msgstr "Retirer la sélection de la playlist"
+
+#: src/ui/pages/playlist.rs:237 src/ui/player_bar.rs:233
+msgid "More"
+msgstr "Plus"
+
+#: src/ui/pages/playlist.rs:240 src/ui/pages/playlist.rs:2437
+msgid "Deselect All"
+msgstr "Tout désélectionner"
+
+#: src/ui/pages/playlist.rs:244
+msgid "Cancel selection"
+msgstr "Annuler la sélection"
+
+#: src/ui/pages/playlist.rs:248
+msgid "This playlist has no songs"
+msgstr "Cette playlist ne contient aucun titre"
+
+#: src/ui/pages/playlist.rs:760 src/ui/pages/playlist.rs:761
+msgid "Loading tracks..."
+msgstr "Chargement des pistes..."
+
+#: src/ui/pages/playlist.rs:814
+msgid "Playlist Not Found"
+msgstr "Playlist introuvable"
+
+#: src/ui/pages/playlist.rs:1022
+msgid "Offline"
+msgstr "Hors ligne"
+
+#: src/ui/pages/playlist.rs:1035 src/ui/pages/playlist.rs:1043
+msgid "Offline - no cached data"
+msgstr "Hors ligne - aucune donnée en cache"
+
+#: src/ui/pages/playlist.rs:1037
+msgid "This playlist hasn't been cached for offline use"
+msgstr "Cette playlist n'a pas été mise en cache pour une écoute hors ligne"
+
+#: src/ui/pages/playlist.rs:1100
+msgid "Error Loading Playlist"
+msgstr "Erreur lors du chargement de la playlist"
+
+#: src/ui/pages/playlist.rs:1100
+msgid "Error"
+msgstr "Erreur"
+
+#: src/ui/pages/playlist.rs:1115
+msgid "Chart Playlist"
+msgstr "Playlist du classement"
+
+#. Translators: the owner shown on the Liked Music list, meaning the listener
+#: src/ui/pages/playlist.rs:1152
+msgid "You"
+msgstr "Vous"
+
+#. Translators: shown in place of the song count on an endless radio list
+#: src/ui/pages/playlist.rs:1164
+msgid "Infinite"
+msgstr "Infini"
+
+#. Translators: noun, an album the listener uploaded to YouTube Music
+#: src/ui/pages/playlist.rs:1188
+msgid "Upload"
+msgstr "Import"
+
+#: src/ui/pages/playlist.rs:1211
+msgid "Unknown Playlist"
+msgstr "Playlist inconnue"
+
+#: src/ui/pages/playlist.rs:1713
+msgid "This song isn't downloaded"
+msgstr "Ce titre n'est pas téléchargé"
+
+#: src/ui/pages/playlist.rs:1768
+msgid "No downloaded songs to play"
+msgstr "Aucun titre téléchargé à lire"
+
+#: src/ui/pages/playlist.rs:1783
+msgid "No downloaded songs to shuffle"
+msgstr "Aucun titre téléchargé à lire aléatoirement"
+
+#: src/ui/pages/playlist.rs:1846
+msgid "Add all to Playlist…"
+msgstr "Tout ajouter à une playlist…"
+
+#: src/ui/pages/playlist.rs:1853
+msgid "Download All"
+msgstr "Tout télécharger"
+
+#: src/ui/pages/playlist.rs:1856 src/ui/pages/playlist.rs:2618
+#: src/ui/pages/playlist.rs:2699
+msgid "Edit Playlist"
+msgstr "Modifier la playlist"
+
+#: src/ui/pages/playlist.rs:1899
+msgid "Downloads need an internet connection"
+msgstr "Les téléchargements nécessitent une connexion internet"
+
+#: src/ui/pages/playlist.rs:1936
+msgid "Link copied to clipboard"
+msgstr "Lien copié dans le presse-papiers"
+
+#: src/ui/pages/playlist.rs:2018 src/ui/pages/playlist.rs:2039
+msgid "Saved to library"
+msgstr "Enregistré dans la bibliothèque"
+
+#: src/ui/pages/playlist.rs:2049
+msgid "Failed to save"
+msgstr "Échec de l'enregistrement"
+
+#: src/ui/pages/playlist.rs:2148
+#, rust-format
+msgid "{n} of {total} selected"
+msgid_plural "{n} of {total} selected"
+msgstr[0] "{n} sur {total} sélectionné"
+msgstr[1] "{n} sur {total} sélectionnés"
+
+#: src/ui/pages/playlist.rs:2177 src/ui/pages/playlist.rs:2191
+msgid "Could not move the song"
+msgstr "Impossible de déplacer le titre"
+
+#: src/ui/pages/playlist.rs:2223 src/ui/pages/playlist.rs:2240
+#, rust-format
+msgid "Removed {n} track"
+msgid_plural "Removed {n} tracks"
+msgstr[0] "{n} piste retirée"
+msgstr[1] "{n} pistes retirées"
+
+#: src/ui/pages/playlist.rs:2247
+msgid "Failed to remove tracks"
+msgstr "Impossible de retirer les pistes"
+
+#: src/ui/pages/playlist.rs:2269
+#, rust-format
+msgid "Copied debug data for {n} track"
+msgid_plural "Copied debug data for {n} tracks"
+msgstr[0] "Données de débogage copiées pour {n} piste"
+msgstr[1] "Données de débogage copiées pour {n} pistes"
+
+#: src/ui/pages/playlist.rs:2358
+#, rust-format
+msgid "Only {ranked} of {n} song has view counts — the rest stay at the end"
+msgid_plural ""
+"Only {ranked} of {n} songs have view counts — the rest stay at the end"
+msgstr[0] ""
+"Seul {ranked} titre sur {n} a un nombre de vues — les autres restent à la fin"
+msgstr[1] ""
+"Seuls {ranked} titres sur {n} ont un nombre de vues — les autres restent à la "
+"fin"
+
+#: src/ui/pages/playlist.rs:2360
+#, rust-format
+msgid "Only {ranked} of {n} song has add dates — the rest stay at the end"
+msgid_plural ""
+"Only {ranked} of {n} songs have add dates — the rest stay at the end"
+msgstr[0] ""
+"Seul {ranked} titre sur {n} a une date d'ajout — les autres restent à la fin"
+msgstr[1] ""
+"Seuls {ranked} titres sur {n} ont une date d'ajout — les autres restent à la "
+"fin"
+
+#: src/ui/pages/playlist.rs:2367
+msgid "View counts need an internet connection"
+msgstr "Le nombre de vues nécessite une connexion internet"
+
+#: src/ui/pages/playlist.rs:2368
+msgid "View counts aren't available for this list"
+msgstr "Le nombre de vues n'est pas disponible pour cette liste"
+
+#: src/ui/pages/playlist.rs:2369
+msgid "Add dates need an internet connection"
+msgstr "Les dates d'ajout nécessitent une connexion internet"
+
+#: src/ui/pages/playlist.rs:2370
+msgid "Add dates aren't available for this list"
+msgstr "Les dates d'ajout ne sont pas disponibles pour cette liste"
+
+#. Translators: {n} is the number of selected songs
+#: src/ui/pages/playlist.rs:2414
+#, rust-format
+msgid "Remove {n} from Playlist"
+msgid_plural "Remove {n} from Playlist"
+msgstr[0] "Retirer {n} de la playlist"
+msgstr[1] "Retirer {n} de la playlist"
+
+#: src/ui/pages/playlist.rs:2418
+msgid "Remove from Playlist"
+msgstr "Retirer de la playlist"
+
+#. Translators: stands in for a missing song title in "Are you sure you want to delete "{title}"?" and "Deleted {title}"
+#: src/ui/pages/playlist.rs:2425
+msgid "this song"
+msgstr "ce titre"
+
+#: src/ui/pages/playlist.rs:2426
+msgid "Delete Upload"
+msgstr "Supprimer l'import"
+
+#: src/ui/pages/playlist.rs:2433
+msgid "Deselect This"
+msgstr "Désélectionner ceci"
+
+#: src/ui/pages/playlist.rs:2433
+msgid "Select This"
+msgstr "Sélectionner ceci"
+
+#: src/ui/pages/playlist.rs:2440
+msgid "Copy Selection Data (Debug)"
+msgstr "Copier les données de sélection (Débogage)"
+
+#: src/ui/pages/playlist.rs:2446
+msgid "Select"
+msgstr "Sélectionner"
+
+#: src/ui/pages/playlist.rs:2488
+#, rust-format
+msgid "Deleted {title}"
+msgstr "{title} supprimé"
+
+#: src/ui/pages/playlist.rs:2540 src/ui/window.rs:1324
+msgid "History requires an internet connection"
+msgstr "L'historique nécessite une connexion internet"
+
+#: src/ui/pages/playlist.rs:2544
+msgid "Refresh requires an internet connection"
+msgstr "L'actualisation nécessite une connexion internet"
+
+#: src/ui/pages/playlist.rs:2568
+#, rust-format
+msgid "{n} song available offline"
+msgid_plural "{n} songs available offline"
+msgstr[0] "{n} titre disponible hors ligne"
+msgstr[1] "{n} titres disponibles hors ligne"
+
+#: src/ui/pages/playlist.rs:2612
+msgid "Copy Cover URL"
+msgstr "Copier l'URL de la pochette"
+
+#: src/ui/pages/playlist.rs:2704 src/ui/widgets/lyrics_view.rs:766
+msgid "Save"
+msgstr "Enregistrer"
+
+#: src/ui/pages/playlist.rs:2708 src/ui/playlist_ops.rs:123
+msgid "Playlist Details"
+msgstr "Détails de la playlist"
+
+#: src/ui/pages/playlist.rs:2710 src/ui/playlist_ops.rs:124
+msgid "Title"
+msgstr "Titre"
+
+#: src/ui/pages/playlist.rs:2712 src/ui/playlist_ops.rs:125
+msgid "Description"
+msgstr "Description"
+
+#: src/ui/pages/playlist.rs:2714 src/ui/playlist_ops.rs:126
+msgid "Visibility"
+msgstr "Visibilité"
+
+#: src/ui/pages/playlist.rs:2715 src/ui/pages/playlist.rs:3033
+#: src/ui/playlist_ops.rs:126
+msgid "Public"
+msgstr "Publique"
+
+#: src/ui/pages/playlist.rs:2715 src/ui/pages/playlist.rs:3034
+#: src/ui/playlist_ops.rs:126
+msgid "Private"
+msgstr "Privée"
+
+#: src/ui/pages/playlist.rs:2715 src/ui/pages/playlist.rs:3035
+#: src/ui/playlist_ops.rs:126
+msgid "Unlisted"
+msgstr "Non répertoriée"
+
+#: src/ui/pages/playlist.rs:2719
+msgid "Playlist Cover"
+msgstr "Pochette de la playlist"
+
+#: src/ui/pages/playlist.rs:2719
+msgid "No file selected"
+msgstr "Aucun fichier sélectionné"
+
+#: src/ui/pages/playlist.rs:2723
+msgid "Choose File..."
+msgstr "Choisir un fichier..."
+
+#: src/ui/pages/playlist.rs:2730
+msgid "Images"
+msgstr "Images"
+
+#: src/ui/pages/playlist.rs:2735
+msgid "Select Cover Image"
+msgstr "Sélectionner une image de pochette"
+
+#: src/ui/pages/playlist.rs:2761
+#, rust-format
+msgid "Cropped PNG: {basename}"
+msgstr "PNG recadré : {basename}"
+
+#: src/ui/pages/playlist.rs:3059 src/ui/pages/playlist.rs:3074
+#, rust-format
+msgid "{hours} hr {minutes} min"
+msgstr "{hours} h {minutes} min"
+
+#: src/ui/pages/playlist.rs:3059
+#, rust-format
+msgid "{minutes} min {seconds} sec"
+msgstr "{minutes} min {seconds} s"
+
+#: src/ui/pages/playlist.rs:3065
+#, rust-format
+msgid "{n} episode"
+msgid_plural "{n} episodes"
+msgstr[0] "{n} épisode"
+msgstr[1] "{n} épisodes"
+
+#: src/ui/pages/playlist.rs:3074
+#, rust-format
+msgid "{minutes} min"
+msgstr "{minutes} min"
+
+#: src/ui/pages/playlist.rs:3199
+msgid "Failed to fetch playlist after retries"
+msgstr "Impossible de récupérer la playlist après plusieurs tentatives"
+
+#: src/ui/player_bar.rs:173
+msgid "Mute"
+msgstr "Couper le son"
+
+#: src/ui/player_bar.rs:215
+msgid "Toggle Queue"
+msgstr "Afficher/masquer la file d'attente"
+
+#: src/ui/player_bar.rs:239 src/ui/player_bar.rs:344
+msgid "Expand player"
+msgstr "Agrandir le lecteur"
+
+#. Translators: shown in place of the time while a live stream plays.
+#: src/ui/player_bar.rs:581 src/ui/widgets/transport.rs:160
+msgid "LIVE"
+msgstr "EN DIRECT"
+
+#: src/ui/playlist_ops.rs:26
+msgid "Already in that playlist"
+msgstr "Déjà dans cette playlist"
+
+#: src/ui/playlist_ops.rs:27 src/ui/playlist_ops.rs:100
+msgid "Added to playlist"
+msgstr "Ajouté à la playlist"
+
+#: src/ui/playlist_ops.rs:28 src/ui/playlist_ops.rs:100
+#, rust-format
+msgid "Added {n} track to playlist"
+msgid_plural "Added {n} tracks to playlist"
+msgstr[0] "{n} piste ajoutée à la playlist"
+msgstr[1] "{n} pistes ajoutées à la playlist"
+
+#: src/ui/playlist_ops.rs:47
+msgid "Already in Playlist"
+msgstr "Déjà dans la playlist"
+
+#: src/ui/playlist_ops.rs:48
+#, rust-format
+msgid "{n} song is already in this playlist."
+msgid_plural "{n} songs are already in this playlist."
+msgstr[0] "{n} titre est déjà dans cette playlist."
+msgstr[1] "{n} titres sont déjà dans cette playlist."
+
+#: src/ui/playlist_ops.rs:52
+msgid "Skip Duplicates"
+msgstr "Ignorer les doublons"
+
+#: src/ui/playlist_ops.rs:54
+msgid "Add Anyway"
+msgstr "Ajouter quand même"
+
+#: src/ui/playlist_ops.rs:71 src/ui/playlist_ops.rs:88
+msgid "Removed from playlist"
+msgstr "Retiré de la playlist"
+
+#: src/ui/playlist_ops.rs:88
+msgid "Failed to remove from playlist"
+msgstr "Échec du retrait de la playlist"
+
+#: src/ui/playlist_ops.rs:103
+msgid "Failed to add to playlist"
+msgstr "Échec de l'ajout à la playlist"
+
+#: src/ui/playlist_ops.rs:118
+msgid "Create"
+msgstr "Créer"
+
+#: src/ui/playlist_ops.rs:128
+msgid "Save To"
+msgstr "Enregistrer dans"
+
+#: src/ui/playlist_ops.rs:128
+msgid "This device"
+msgstr "Cet appareil"
+
+#: src/ui/playlist_ops.rs:179
+msgid "Could not create the playlist"
+msgstr "Impossible de créer la playlist"
+
+#: src/ui/preferences.rs:21
+msgid "Default (recommended)"
+msgstr "Par défaut (recommandé)"
+
+#: src/ui/preferences.rs:21
+msgid "Legacy GL"
+msgstr "Legacy GL"
+
+#: src/ui/preferences.rs:21
+msgid "Cairo (Software)"
+msgstr "Cairo (Logiciel)"
+
+#: src/ui/preferences.rs:27
+msgid "Immediately"
+msgstr "Immédiatement"
+
+#: src/ui/preferences.rs:27
+msgid "After 30 seconds"
+msgstr "Après 30 secondes"
+
+#: src/ui/preferences.rs:27
+msgid "Never"
+msgstr "Jamais"
+
+#: src/ui/preferences.rs:28
+msgid "Opus (smallest)"
+msgstr "Opus (le plus léger)"
+
+#: src/ui/preferences.rs:28
+msgid "MP3 (universal)"
+msgstr "MP3 (universel)"
+
+#: src/ui/preferences.rs:28
+msgid "M4A (Apple)"
+msgstr "M4A (Apple)"
+
+#: src/ui/preferences.rs:28
+msgid "FLAC (lossless)"
+msgstr "FLAC (sans perte)"
+
+#: src/ui/preferences.rs:28
+msgid "OGG (Vorbis)"
+msgstr "OGG (Vorbis)"
+
+#: src/ui/preferences.rs:29
+msgid "Artist / Album / Song"
+msgstr "Artiste / Album / Titre"
+
+#: src/ui/preferences.rs:29
+msgid "Artist / Song"
+msgstr "Artiste / Titre"
+
+#: src/ui/preferences.rs:29
+msgid "No folders"
+msgstr "Sans dossiers"
+
+#: src/ui/preferences.rs:30
+msgid "App Name (Mixtapes)"
+msgstr "Nom de l'application (Mixtapes)"
+
+#: src/ui/preferences.rs:30
+msgid "Song Title"
+msgstr "Titre du morceau"
+
+#: src/ui/preferences.rs:38 src/ui/window.rs:2977
+msgid "General"
+msgstr "Général"
+
+#: src/ui/preferences.rs:48
+msgid "Appearance"
+msgstr "Apparence"
+
+#: src/ui/preferences.rs:57
+msgid "Services"
+msgstr "Services"
+
+#: src/ui/preferences.rs:62
+msgid "Advanced"
+msgstr "Avancé"
+
+#: src/ui/preferences.rs:172 src/ui/window.rs:2580
+msgid "Sign In"
+msgstr "Connexion"
+
+#: src/ui/preferences.rs:193 src/ui/window.rs:2496 src/ui/window.rs:2609
+msgid "Not signed in"
+msgstr "Non connecté"
+
+#: src/ui/preferences.rs:194
+msgid ""
+"Sign in to YouTube Music to access your library. Playlists and likes stay on "
+"this device until then."
+msgstr ""
+"Connectez-vous à YouTube Music pour accéder à votre bibliothèque. Les "
+"playlists et les likes restent sur cet appareil d'ici là."
+
+#: src/ui/preferences.rs:202 src/ui/preferences.rs:234
+msgid "YouTube Music account"
+msgstr "Compte YouTube Music"
+
+#: src/ui/preferences.rs:255
+msgid "Loading channels…"
+msgstr "Chargement des chaînes…"
+
+#: src/ui/preferences.rs:265
+msgid "This account has no other channels"
+msgstr "Ce compte n'a pas d'autres chaînes"
+
+#: src/ui/preferences.rs:271
+msgid "Could not load the channels"
+msgstr "Impossible de charger les chaînes"
+
+#: src/ui/preferences.rs:278
+msgid "Google account"
+msgstr "Compte Google"
+
+#: src/ui/preferences.rs:336
+#, rust-format
+msgid "Now using {name}"
+msgstr "Utilisation de {name}"
+
+#: src/ui/preferences.rs:351 src/ui/window.rs:2991
+msgid "Playback"
+msgstr "Lecture"
+
+#: src/ui/preferences.rs:353
+msgid "Background Playback"
+msgstr "Lecture en arrière-plan"
+
+#: src/ui/preferences.rs:353
+msgid "Allow music to keep playing when the window is closed"
+msgstr "Continuer la lecture lorsque la fenêtre est fermée"
+
+#: src/ui/preferences.rs:362
+msgid "Restore Queue on Startup"
+msgstr "Restaurer la file d'attente au démarrage"
+
+#: src/ui/preferences.rs:363
+msgid "Come back to the queue, song and position you left"
+msgstr "Reprendre la file d'attente, le titre et la position laissés"
+
+#: src/ui/preferences.rs:368
+msgid "Play on Startup"
+msgstr "Lire au démarrage"
+
+#: src/ui/preferences.rs:368
+msgid "Start the restored song as soon as the app opens"
+msgstr "Lancer le titre restauré dès l'ouverture de l'application"
+
+#: src/ui/preferences.rs:385
+msgid "Open Queue When Playback Starts"
+msgstr "Ouvrir la file d'attente au démarrage de la lecture"
+
+#: src/ui/preferences.rs:385
+msgid "Show the queue sidebar when you start a song, an album or a playlist"
+msgstr ""
+"Afficher le panneau latéral de file d'attente au lancement d'un titre, d'un "
+"album ou d'une playlist"
+
+#: src/ui/preferences.rs:392
+msgid "Prefer Song Versions"
+msgstr "Préférer les versions audio"
+
+#: src/ui/preferences.rs:392
+msgid ""
+"Play, queue and download the song in place of its music video when one is "
+"found by title and artist"
+msgstr ""
+"Lire, mettre en file d'attente et télécharger le titre à la place du clip "
+"lorsqu'une correspondance est trouvée par titre et artiste"
+
+#: src/ui/preferences.rs:405
+msgid "Start a Radio from Songs"
+msgstr "Démarrer une radio depuis un titre"
+
+#: src/ui/preferences.rs:405
+msgid ""
+"A song played from search or Home continues with similar songs, not the rest "
+"of the list"
+msgstr ""
+"Un titre lancé depuis la recherche ou l'Accueil s'enchaîne avec des titres "
+"similaires plutôt que le reste de la liste"
+
+#: src/ui/preferences.rs:414
+msgid "Lower Volume for Other Players"
+msgstr "Baisser le volume pour les autres lecteurs"
+
+#: src/ui/preferences.rs:414
+msgid ""
+"Turn the music down while another app plays media, like a voice message in a "
+"browser"
+msgstr ""
+"Réduire le volume de la musique lorsqu'une autre application diffuse un "
+"média, comme un message vocal dans un navigateur"
+
+#: src/ui/preferences.rs:420
+msgid "Normalize Volume"
+msgstr "Normaliser le volume"
+
+#: src/ui/preferences.rs:420
+msgid ""
+"Turn loud songs down to match the rest, using YouTube's loudness measurements"
+msgstr ""
+"Réduire le volume des titres trop forts pour l'harmoniser, selon les mesures "
+"de volume de YouTube"
+
+#: src/ui/preferences.rs:430
+msgid "Record Plays to History"
+msgstr "Enregistrer les écoutes dans l'historique"
+
+#: src/ui/preferences.rs:430
+msgid ""
+"When a song counts as played, for YouTube Music or, signed out, for Home on "
+"this device"
+msgstr ""
+"Quand un titre est comptabilisé comme lu, pour YouTube Music ou, sans "
+"connexion, pour l'Accueil sur cet appareil"
+
+#: src/ui/preferences.rs:443
+msgid "Force Offline Mode"
+msgstr "Forcer le mode hors ligne"
+
+#: src/ui/preferences.rs:443
+msgid "Disable all network requests and use only downloaded content"
+msgstr ""
+"Désactiver toutes les requêtes réseau et utiliser uniquement le contenu "
+"téléchargé"
+
+#: src/ui/preferences.rs:462
+msgid "Updates"
+msgstr "Mises à jour"
+
+#: src/ui/preferences.rs:471
+msgid "Donation Prompts"
+msgstr "Invitations aux dons"
+
+#: src/ui/preferences.rs:471
+msgid "Show the Ko-fi and GitHub Sponsors banner under the release notes"
+msgstr ""
+"Afficher la bannière Ko-fi et GitHub Sponsors sous les notes de version"
+
+#: src/ui/preferences.rs:489
+msgid "System Default"
+msgstr "Par défaut du système"
+
+#: src/ui/preferences.rs:493
+msgid "Language"
+msgstr "Langue"
+
+#: src/ui/preferences.rs:493
+msgid "Applies on next launch."
+msgstr "Appliqué au prochain démarrage."
+
+#: src/ui/preferences.rs:501
+msgid "Restart Mixtapes?"
+msgstr "Redémarrer Mixtapes ?"
+
+#: src/ui/preferences.rs:501
+msgid "The language changes after a restart. Playback stops."
+msgstr "La langue change après un redémarrage. La lecture s'arrête."
+
+#. Translators: moves the lyrics later against the song.
+#: src/ui/preferences.rs:502 src/ui/widgets/lyrics_view.rs:335
+msgid "Later"
+msgstr "Plus tard"
+
+#: src/ui/preferences.rs:502
+msgid "Restart Now"
+msgstr "Redémarrer maintenant"
+
+#: src/ui/preferences.rs:509
+msgid "Could not restart. Start Mixtapes again to apply the language."
+msgstr ""
+"Impossible de redémarrer. Relancez Mixtapes pour appliquer la langue."
+
+#: src/ui/preferences.rs:523
+msgid "Troubleshooting"
+msgstr "Dépannage"
+
+#: src/ui/preferences.rs:530
+msgid "Renderer"
+msgstr "Moteur de rendu"
+
+#: src/ui/preferences.rs:530
+msgid "Switch if you hit GPU-related crashes. Applies on next launch."
+msgstr ""
+"À changer en cas de plantages liés au GPU. Appliqué au prochain démarrage."
+
+#: src/ui/preferences.rs:541
+msgid "Enable Debug Logs"
+msgstr "Activer les journaux de débogage"
+
+#: src/ui/preferences.rs:541
+msgid "Print diagnostic information to the terminal"
+msgstr "Afficher les informations de diagnostic dans le terminal"
+
+#: src/ui/preferences.rs:548
+msgid "Show format, protocol and seek range of the current stream"
+msgstr "Afficher le format, le protocole et la plage de recherche du flux actuel"
+
+#: src/ui/preferences.rs:564
+msgid ""
+"Sign out, clear settings and caches, and run the setup again. Downloads and "
+"playlists kept on this device stay."
+msgstr ""
+"Déconnecte votre compte, efface les paramètres et les caches, et relance la "
+"configuration. Les téléchargements et les playlists enregistrées sur cet "
+"appareil sont conservés."
+
+#: src/ui/preferences.rs:566
+msgid "Reset Mixtapes"
+msgstr "Réinitialiser Mixtapes"
+
+#: src/ui/preferences.rs:584
+msgid "Reset Mixtapes?"
+msgstr "Réinitialiser Mixtapes ?"
+
+#: src/ui/preferences.rs:585
+msgid ""
+"This signs you out, clears your settings and every cache, and restarts into "
+"the setup. Downloaded songs and the playlists and likes kept on this device "
+"stay."
+msgstr ""
+"Cela vous déconnecte, efface vos paramètres et tous les caches, puis "
+"redémarre sur la configuration. Les titres téléchargés ainsi que les "
+"playlists et likes enregistrés sur cet appareil sont conservés."
+
+#: src/ui/preferences.rs:588
+msgid "Reset and Restart"
+msgstr "Réinitialiser et redémarrer"
+
+#: src/ui/preferences.rs:614
+msgid "Reset done. Start Mixtapes again to run the setup."
+msgstr ""
+"Réinitialisation terminée. Relancez Mixtapes pour lancer la configuration."
+
+#: src/ui/preferences.rs:638
+msgid "Theme"
+msgstr "Thème"
+
+#: src/ui/preferences.rs:640
+msgid "Use the current track's cover as a blurred window background"
+msgstr ""
+"Utiliser la pochette de la piste en cours comme arrière-plan flouté de la "
+"fenêtre"
+
+#: src/ui/preferences.rs:656
+msgid "Match the app accent color to the current track's cover"
+msgstr ""
+"Adapter la couleur d'accentuation de l'application à la pochette de la piste "
+"en cours"
+
+#: src/ui/preferences.rs:661
+msgid "Tinted Background"
+msgstr "Arrière-plan teinté"
+
+#: src/ui/preferences.rs:661
+msgid "Tint the app background with accent color"
+msgstr "Teinter l'arrière-plan de l'application avec la couleur d'accentuation"
+
+#: src/ui/preferences.rs:690
+msgid "Layout"
+msgstr "Disposition"
+
+#: src/ui/preferences.rs:692
+msgid "Queue on the Right"
+msgstr "File d'attente à droite"
+
+#: src/ui/preferences.rs:692
+msgid "Place the queue sidebar on the right edge of the window"
+msgstr ""
+"Placer le panneau latéral de file d'attente sur le bord droit de la fenêtre"
+
+#: src/ui/preferences.rs:710
+msgid "Visualizer"
+msgstr "Visualiseur"
+
+#: src/ui/preferences.rs:710
+msgid "Bar visualizer beneath the cover art in the expanded player"
+msgstr "Visualiseur en barres sous la pochette dans le lecteur agrandi"
+
+#: src/ui/preferences.rs:716
+msgid "Enable Visualizer"
+msgstr "Activer le visualiseur"
+
+#: src/ui/preferences.rs:716
+msgid "Show audio bars beneath the cover art"
+msgstr "Afficher des barres audio sous la pochette"
+
+#: src/ui/preferences.rs:717
+msgid "Bar Count"
+msgstr "Nombre de barres"
+
+#: src/ui/preferences.rs:717
+msgid "Number of bars in the visualizer (more = finer)"
+msgstr "Nombre de barres du visualiseur (plus élevé = plus fin)"
+
+#: src/ui/preferences.rs:718
+msgid "Smoothing"
+msgstr "Lissage"
+
+#: src/ui/preferences.rs:718
+msgid "Higher = tighter spikes, lower = peaks bleed into neighbors"
+msgstr ""
+"Plus élevé = pics plus nets, plus bas = pics diffusés vers les voisines"
+
+#: src/ui/preferences.rs:780
+msgid "Connection Status"
+msgstr "État de la connexion"
+
+#: src/ui/preferences.rs:786
+msgid "Enable Discord RPC"
+msgstr "Activer Discord RPC"
+
+#: src/ui/preferences.rs:786
+msgid "Show what you're listening to on Discord"
+msgstr "Afficher ce que vous écoutez sur Discord"
+
+#: src/ui/preferences.rs:789
+msgid "Status Display"
+msgstr "Affichage du statut"
+
+#: src/ui/preferences.rs:789
+msgid "What appears in the status line under your name"
+msgstr "Ce qui s'affiche sur la ligne de statut sous votre nom"
+
+#: src/ui/preferences.rs:790
+msgid "Hide on Pause"
+msgstr "Masquer en pause"
+
+#: src/ui/preferences.rs:790
+msgid "Hide Discord RPC when music is paused"
+msgstr "Masquer Discord RPC lorsque la lecture est en pause"
+
+#: src/ui/preferences.rs:791
+msgid "Show Play/Pause Icon"
+msgstr "Afficher l'icône Lecture/Pause"
+
+#: src/ui/preferences.rs:791
+msgid "Display a small play or pause indicator on the album art"
+msgstr "Afficher un petit indicateur de lecture ou de pause sur la pochette"
+
+#: src/ui/preferences.rs:869
+msgid "This build ships without Last.fm API credentials"
+msgstr "Cette version ne contient pas d'identifiants API Last.fm"
+
+#: src/ui/preferences.rs:870 src/ui/preferences.rs:886
+#: src/ui/preferences.rs:1008
+msgid "Connect"
+msgstr "Connecter"
+
+#: src/ui/preferences.rs:877
+#, rust-format
+msgid "Connected as {name}"
+msgstr "Connecté en tant que {name}"
+
+#: src/ui/preferences.rs:879
+msgid "Disconnect"
+msgstr "Déconnecter"
+
+#: src/ui/preferences.rs:884
+msgid "Not connected"
+msgstr "Non connecté"
+
+#: src/ui/preferences.rs:893
+#, rust-format
+msgid "{n} play saved while offline, retried automatically"
+msgid_plural "{n} plays saved while offline, retried automatically"
+msgstr[0] ""
+"{n} écoute enregistrée hors ligne, renvoi automatique"
+msgstr[1] ""
+"{n} écoutes enregistrées hors ligne, renvoi automatique"
+
+#: src/ui/preferences.rs:904
+msgid "Could not open your browser"
+msgstr "Impossible d'ouvrir votre navigateur"
+
+#. Translators: {service} is Last.fm or ListenBrainz.
+#: src/ui/preferences.rs:915
+#, rust-format
+msgid "Disconnected from {service}"
+msgstr "Déconnecté de {service}"
+
+#: src/ui/preferences.rs:945
+msgid "Authorize Mixtapes"
+msgstr "Autoriser Mixtapes"
+
+#: src/ui/preferences.rs:946
+msgid ""
+"Approve access in the browser tab that just opened. This closes on its own "
+"once Last.fm confirms."
+msgstr ""
+"Autorisez l'accès dans l'onglet du navigateur qui vient de s'ouvrir. Cette "
+"fenêtre se ferme automatiquement une fois que Last.fm confirme."
+
+#: src/ui/preferences.rs:973
+msgid "Connected to Last.fm"
+msgstr "Connecté à Last.fm"
+
+#: src/ui/preferences.rs:973
+#, rust-format
+msgid "Scrobbling to Last.fm as {name}"
+msgstr "Scrobbling vers Last.fm en tant que {name}"
+
+#: src/ui/preferences.rs:978
+msgid "Last.fm authorization timed out"
+msgstr "Délai d'autorisation Last.fm dépassé"
+
+#: src/ui/preferences.rs:985
+msgid "Connect ListenBrainz"
+msgstr "Connecter ListenBrainz"
+
+#: src/ui/preferences.rs:986
+msgid "Paste the user token from your ListenBrainz settings."
+msgstr "Collez le jeton utilisateur depuis vos paramètres ListenBrainz."
+
+#: src/ui/preferences.rs:990
+msgid "User Token"
+msgstr "Jeton utilisateur"
+
+#: src/ui/preferences.rs:993
+msgid "Get Your Token"
+msgstr "Obtenir votre jeton"
+
+#: src/ui/preferences.rs:1023
+msgid "Connected to ListenBrainz"
+msgstr "Connecté à ListenBrainz"
+
+#: src/ui/preferences.rs:1023
+#, rust-format
+msgid "Scrobbling to ListenBrainz as {name}"
+msgstr "Scrobbling vers ListenBrainz en tant que {name}"
+
+#: src/ui/preferences.rs:1035
+msgid "Submit the tracks you play to Last.fm and ListenBrainz"
+msgstr "Envoyer les pistes écoutées à Last.fm et ListenBrainz"
+
+#: src/ui/preferences.rs:1037
+msgid "Enable Scrobbling"
+msgstr "Activer le scrobbling"
+
+#: src/ui/preferences.rs:1037
+msgid "Submit a play once you've heard half a track, or four minutes"
+msgstr ""
+"Envoyer une écoute après avoir écouté la moitié d'une piste ou quatre "
+"minutes"
+
+#: src/ui/preferences.rs:1047
+msgid "Send \"Now Playing\""
+msgstr "Envoyer « En cours de lecture »"
+
+#: src/ui/preferences.rs:1047
+msgid "Show the current track on your profile while it plays"
+msgstr "Afficher la piste en cours sur votre profil pendant la lecture"
+
+#: src/ui/preferences.rs:1065
+msgid "Queued Listens"
+msgstr "Écoutes en file d'attente"
+
+#: src/ui/preferences.rs:1083
+msgid "Choose Download Folder"
+msgstr "Choisir le dossier de téléchargement"
+
+#: src/ui/preferences.rs:1096
+msgid "Wait for downloads to finish first"
+msgstr "Attendez d'abord la fin des téléchargements"
+
+#: src/ui/preferences.rs:1100
+msgid "Move Your Downloads?"
+msgstr "Déplacer vos téléchargements ?"
+
+#: src/ui/preferences.rs:1100
+#, rust-format
+msgid ""
+"Mixtapes restarts to use the new folder, and playback stops. {n} downloaded "
+"song can move there, or stay where it is and no longer show in the app."
+msgid_plural ""
+"Mixtapes restarts to use the new folder, and playback stops. {n} downloaded "
+"songs can move there, or stay where they are and no longer show in the app."
+msgstr[0] ""
+"Mixtapes redémarre pour utiliser le nouveau dossier et la lecture s'arrête. "
+"{n} titre téléchargé peut y être déplacé, ou rester à son emplacement et ne "
+"plus apparaître dans l'application."
+msgstr[1] ""
+"Mixtapes redémarre pour utiliser le nouveau dossier et la lecture s'arrête. "
+"{n} titres téléchargés peuvent y être déplacés, ou rester à leur "
+"emplacement et ne plus apparaître dans l'application."
+
+#: src/ui/preferences.rs:1101
+msgid "Leave Them"
+msgstr "Les laisser"
+
+#: src/ui/preferences.rs:1101
+msgid "Move Them"
+msgstr "Les déplacer"
+
+#: src/ui/preferences.rs:1115
+msgid "Moving downloads..."
+msgstr "Déplacement des téléchargements..."
+
+#: src/ui/preferences.rs:1124
+msgid "Could not move your downloads. Nothing was changed."
+msgstr "Impossible de déplacer vos téléchargements. Aucune modification effectuée."
+
+#: src/ui/preferences.rs:1133
+msgid "The new folder is used after a restart"
+msgstr "Le nouveau dossier sera utilisé après un redémarrage"
+
+#: src/ui/preferences.rs:1142
+msgid "Reorganizing downloads..."
+msgstr "Réorganisation des téléchargements..."
+
+#: src/ui/preferences.rs:1149
+msgid "Downloads already organized"
+msgstr "Téléchargements déjà organisés"
+
+#: src/ui/preferences.rs:1150
+#, rust-format
+msgid "Reorganized {n} file(s)"
+msgid_plural "Reorganized {n} file(s)"
+msgstr[0] "{n} fichier réorganisé"
+msgstr[1] "{n} fichiers réorganisés"
+
+#. Translators: {n} files were moved, {errors} is how many were left where they are.
+#: src/ui/preferences.rs:1152
+#, rust-format
+msgid "Reorganized {n} file(s); {errors} skipped"
+msgid_plural "Reorganized {n} file(s); {errors} skipped"
+msgstr[0] "{n} fichier réorganisé ; {errors} ignoré"
+msgstr[1] "{n} fichiers réorganisés ; {errors} ignorés"
+
+#: src/ui/preferences.rs:1165
+#, rust-format
+msgid "Songs are saved to {folder}"
+msgstr "Les titres sont enregistrés dans {folder}"
+
+#: src/ui/preferences.rs:1166
+msgid "Audio Format"
+msgstr "Format audio"
+
+#: src/ui/preferences.rs:1181
+msgid "Folder Structure"
+msgstr "Structure des dossiers"
+
+#: src/ui/preferences.rs:1181
+msgid "How new downloads are organized on disk"
+msgstr "Organisation des nouveaux téléchargements sur le disque"
+
+#: src/ui/preferences.rs:1192
+msgid ""
+"Structure saved. Existing files will be reorganized after downloads finish."
+msgstr ""
+"Structure enregistrée. Les fichiers existants seront réorganisés une fois "
+"les téléchargements terminés."
+
+#: src/ui/preferences.rs:1198
+msgid "Download Folder"
+msgstr "Dossier de téléchargement"
+
+#: src/ui/preferences.rs:1199
+msgid "Change…"
+msgstr "Modifier…"
+
+#: src/ui/preferences.rs:1210
+msgid "Use Songs Subfolder"
+msgstr "Utiliser le sous-dossier « Songs »"
+
+#: src/ui/preferences.rs:1210
+msgid "Place downloads inside a Songs/ subfolder within the music directory"
+msgstr ""
+"Placer les téléchargements dans un sous-dossier Songs/ au sein du dossier "
+"musique"
+
+#: src/ui/preferences.rs:1217
+msgid ""
+"Subfolder setting saved. Existing files will be reorganized after downloads "
+"finish."
+msgstr ""
+"Réglage du sous-dossier enregistré. Les fichiers existants seront "
+"réorganisés une fois les téléchargements terminés."
+
+#: src/ui/preferences.rs:1223
+msgid "Download Liked Songs"
+msgstr "Télécharger les titres likés"
+
+#: src/ui/preferences.rs:1223
+msgid "Download a song when you like it"
+msgstr "Télécharger un titre lorsque vous le likez"
+
+#: src/ui/preferences_lyrics.rs:17
+msgid "Word-level timing. Best coverage for Western pop"
+msgstr "Synchronisation mot par mot. Meilleure couverture pour la pop occidentale"
+
+#: src/ui/preferences_lyrics.rs:18
+msgid "Word-level timing. Mirrors Apple's database"
+msgstr "Synchronisation mot par mot. Reflète la base de données d'Apple"
+
+#: src/ui/preferences_lyrics.rs:20
+msgid "Community word-level timing"
+msgstr "Synchronisation mot par mot communautaire"
+
+#: src/ui/preferences_lyrics.rs:21
+msgid "Word-level timing. Strong on Japanese tracks"
+msgstr "Synchronisation mot par mot. Performant sur les titres japonais"
+
+#: src/ui/preferences_lyrics.rs:22
+msgid "Line-synced. Romanization and translation for CJK"
+msgstr "Synchronisé par ligne. Romanisation et traduction pour CJK"
+
+#: src/ui/preferences_lyrics.rs:23
+msgid "Word-level timing. Strong on Japanese and Chinese tracks"
+msgstr ""
+"Synchronisation mot par mot. Performant sur les titres japonais et chinois"
+
+#: src/ui/preferences_lyrics.rs:24
+msgid "Line-synced. Large community LRC database"
+msgstr "Synchronisé par ligne. Grande base LRC communautaire"
+
+#: src/ui/preferences_lyrics.rs:25
+msgid "Line-synced. Subtitles written for music videos"
+msgstr "Synchronisé par ligne. Sous-titres écrits pour les clips"
+
+#: src/ui/preferences_lyrics.rs:26
+msgid "Plain text, no timing. Always available when signed in"
+msgstr "Texte brut, sans synchronisation. Toujours disponible une fois connecté"
+
+#: src/ui/preferences_lyrics.rs:32
+msgid "Quality-aware"
+msgstr "Selon la qualité"
+
+#: src/ui/preferences_lyrics.rs:32
+msgid "Strict"
+msgstr "Strict"
+
+#: src/ui/preferences_lyrics.rs:34 src/ui/widgets/lyrics_view.rs:39
+msgid "Auto"
+msgstr "Auto"
+
+#: src/ui/preferences_lyrics.rs:34 src/ui/widgets/lyrics_view.rs:39
+msgid "Romanization"
+msgstr "Romanisation"
+
+#: src/ui/preferences_lyrics.rs:34 src/ui/widgets/lyrics_view.rs:39
+msgid "Translation"
+msgstr "Traduction"
+
+#: src/ui/preferences_lyrics.rs:34
+msgid "Background"
+msgstr "Chœurs"
+
+#: src/ui/preferences_lyrics.rs:35
+msgid "Subtle"
+msgstr "Subtil"
+
+#: src/ui/preferences_lyrics.rs:35
+msgid "Full"
+msgstr "Complet"
+
+#: src/ui/preferences_lyrics.rs:54
+msgid "Move up"
+msgstr "Monter"
+
+#: src/ui/preferences_lyrics.rs:54
+msgid "Move down"
+msgstr "Descendre"
+
+#: src/ui/preferences_lyrics.rs:100
+msgid "Keep at least one lyrics provider enabled"
+msgstr "Gardez au moins un fournisseur de paroles activé"
+
+#: src/ui/preferences_lyrics.rs:134
+msgid "Search Queue"
+msgstr "Ordre de recherche"
+
+#: src/ui/preferences_lyrics.rs:134
+msgid "Tried from the top down. Switch one off to skip it."
+msgstr ""
+"Essayés de haut en bas. Désactivez-en un pour l'ignorer."
+
+#: src/ui/preferences_lyrics.rs:143
+msgid "Matching"
+msgstr "Correspondance"
+
+#: src/ui/preferences_lyrics.rs:144
+msgid ""
+"Quality-aware keeps looking for synced lyrics before settling for plain "
+"text. Strict takes the first hit of any kind."
+msgstr ""
+"« Selon la qualité » continue de chercher des paroles synchronisées avant de "
+"se rabattre sur le texte brut. « Strict » prend le premier résultat trouvé."
+
+#: src/ui/preferences_lyrics.rs:149
+msgid "When to Stop Searching"
+msgstr "Quand arrêter la recherche"
+
+#: src/ui/preferences_lyrics.rs:163
+msgid "Second Line"
+msgstr "Deuxième ligne"
+
+#: src/ui/preferences_lyrics.rs:164
+msgid ""
+"An extra line under each lyric. Auto picks a romanization for non-Latin "
+"scripts and background vocals otherwise. What's available depends on the "
+"provider."
+msgstr ""
+"Une ligne supplémentaire sous chaque parole. Auto choisit la romanisation "
+"pour les écritures non latines et les chœurs sinon. La disponibilité dépend "
+"du fournisseur."
+
+#. Translators: row title, followed by what the second lyric line shows: Off, Auto, Romanization, Translation or Background.
+#: src/ui/preferences_lyrics.rs:169
+msgid "Show"
+msgstr "Afficher"
+
+#: src/ui/preferences_lyrics.rs:184
+msgid "Effects"
+msgstr "Effets"
+
+#: src/ui/preferences_lyrics.rs:185
+msgid ""
+"Subtle fades each word in over the time it's actually held and grows the "
+"active line. Full adds a glow on the active line and blurs the lines "
+"furthest from it."
+msgstr ""
+"Subtil fait apparaître chaque mot sur sa durée réelle et agrandit la ligne "
+"active. Complet ajoute une lueur sur la ligne active et floute les lignes les "
+"plus éloignées."
+
+#. Translators: how strong the lyric effects are: Off, Subtle or Full.
+#: src/ui/preferences_lyrics.rs:190
+msgid "Level"
+msgstr "Niveau"
+
+#: src/ui/preferences_lyrics.rs:193
+msgid "Emulate Word Timing"
+msgstr "Simuler la synchronisation mot par mot"
+
+#: src/ui/preferences_lyrics.rs:193
+msgid ""
+"On sources with no word timing, move the highlight across the line instead "
+"of lighting the whole line at once"
+msgstr ""
+"Sur les sources sans synchronisation mot par mot, faire défiler la surbrillance "
+"sur la ligne au lieu d'illuminer toute la ligne d'un coup"
+
+#: src/ui/preferences_lyrics.rs:206
+msgid "Text Size"
+msgstr "Taille du texte"
+
+#: src/ui/preferences_lyrics.rs:207
+msgid ""
+"Resting size of the lyric column, and how much bigger the line being sung is "
+"drawn. The active line is scaled when it is painted, so growing it never "
+"changes the row's height or disturbs the scrolling."
+msgstr ""
+"Taille normale de la colonne des paroles et taille d'agrandissement de la "
+"ligne chantée. La ligne active est mise à l'échelle lors du rendu, ce qui ne "
+"modifie jamais la hauteur de la ligne ni le défilement."
+
+#: src/ui/preferences_lyrics.rs:211
+msgid "Lyrics Size"
+msgstr "Taille des paroles"
+
+#: src/ui/preferences_lyrics.rs:223
+msgid "Active Line Size"
+msgstr "Taille de la ligne active"
+
+#: src/ui/preferences_lyrics.rs:248
+msgid "Queue changes only apply to tracks that aren't cached yet"
+msgstr ""
+"Les modifications de file d'attente ne s'appliquent qu'aux pistes non encore "
+"mises en cache"
+
+#: src/ui/preferences_lyrics.rs:249
+msgid "Clear Cached Lyrics"
+msgstr "Effacer les paroles en cache"
+
+#: src/ui/preferences_lyrics.rs:258
+#, rust-format
+msgid "Cleared {n} cached track(s)"
+msgid_plural "Cleared {n} cached track(s)"
+msgstr[0] "{n} piste en cache effacée"
+msgstr[1] "{n} pistes en cache effacées"
+
+#: src/ui/preferences_lyrics.rs:258
+msgid "No cached lyrics to clear"
+msgstr "Aucune parole en cache à effacer"
+
+#: src/ui/queue_panel.rs:121
+msgid "Shuffle Queue"
+msgstr "Mélanger la file d'attente"
+
+#: src/ui/queue_panel.rs:144
+msgid "Repeat Mode"
+msgstr "Mode de répétition"
+
+#: src/ui/queue_panel.rs:172
+msgid "Add all to Playlist"
+msgstr "Tout ajouter à une playlist"
+
+#: src/ui/queue_panel.rs:176
+msgid "Clear Queue"
+msgstr "Vider la file d'attente"
+
+#: src/ui/queue_panel.rs:223
+msgid "Go to the Playing Song"
+msgstr "Aller au titre en cours de lecture"
+
+#: src/ui/queue_panel.rs:669
+msgid "Remove from Queue"
+msgstr "Retirer de la file d'attente"
+
+#: src/ui/queue_panel.rs:773
+#, rust-format
+msgid "{n} track"
+msgid_plural "{n} tracks"
+msgstr[0] "{n} piste"
+msgstr[1] "{n} pistes"
+
+#. Translators: the queue's track count and its length, {m} is minutes.
+#: src/ui/queue_panel.rs:775
+#, rust-format
+msgid "{n} track · {m} min"
+msgid_plural "{n} tracks · {m} min"
+msgstr[0] "{n} piste · {m} min"
+msgstr[1] "{n} pistes · {m} min"
+
+#. Translators: the queue's track count and its length, {h} is hours and {m} is minutes.
+#: src/ui/queue_panel.rs:777
+#, rust-format
+msgid "{n} track · {h} h {m} min"
+msgid_plural "{n} tracks · {h} h {m} min"
+msgstr[0] "{n} piste · {h} h {m} min"
+msgstr[1] "{n} pistes · {h} h {m} min"
+
+#: src/ui/recent_searches.rs:84
+msgid "Clear Recent Searches"
+msgstr "Effacer les recherches récentes"
+
+#: src/ui/release_notes.rs:110
+#, rust-format
+msgid "What's New in {version}?"
+msgstr "Quoi de neuf dans {version} ?"
+
+#: src/ui/release_notes.rs:113
+#, rust-format
+msgid "Released on {date}"
+msgstr "Publié le {date}"
+
+#: src/ui/release_notes.rs:119
+msgid "Changes"
+msgstr "Modifications"
+
+#: src/ui/release_notes.rs:119
+msgid "Fixes"
+msgstr "Corrections"
+
+#: src/ui/release_notes.rs:133
+msgid "Thanks for reading, and have a great day!"
+msgstr "Merci de votre lecture et bonne journée !"
+
+#: src/ui/release_notes.rs:135
+msgid "Full Release Notes"
+msgstr "Notes de version complètes"
+
+#: src/ui/release_notes.rs:182
+msgid "This version of Mixtapes was made possible by users like you!"
+msgstr ""
+"Cette version de Mixtapes a été rendue possible grâce à des utilisateurs "
+"comme vous !"
+
+#: src/ui/release_notes.rs:183
+msgid ""
+"I love making Mixtapes and my other projects, but I can't do it without "
+"help. Support my work with a donation:"
+msgstr ""
+"J'adore développer Mixtapes et mes autres projets, mais je ne peux pas le "
+"faire sans aide. Soutenez mon travail avec un don :"
+
+#: src/ui/upload_queue.rs:64
+msgid "Sign in to upload songs"
+msgstr "Connectez-vous pour importer des titres"
+
+#: src/ui/upload_queue.rs:68
+msgid "Audio Files"
+msgstr "Fichiers audio"
+
+#. Translators: status of a file waiting for its turn to upload.
+#: src/ui/upload_queue.rs:106
+msgid "Waiting"
+msgstr "En attente"
+
+#: src/ui/upload_queue.rs:138
+msgid "Uploading..."
+msgstr "Import en cours..."
+
+#: src/ui/upload_queue.rs:151
+msgid "Uploaded"
+msgstr "Importé"
+
+#: src/ui/widgets/add_to_playlist.rs:169
+msgid "Search playlists…"
+msgstr "Rechercher dans les playlists…"
+
+#: src/ui/widgets/add_to_playlist.rs:188
+msgid "No playlists"
+msgstr "Aucune playlist"
+
+#: src/ui/widgets/add_to_playlist.rs:197
+msgid "New Playlist…"
+msgstr "Nouvelle playlist…"
+
+#: src/ui/widgets/lyrics_view.rs:39
+msgid "Background vocals"
+msgstr "Chœurs"
+
+#: src/ui/widgets/lyrics_view.rs:197
+msgid "Word by word"
+msgstr "Mot par mot"
+
+#: src/ui/widgets/lyrics_view.rs:198
+msgid "word by word"
+msgstr "mot par mot"
+
+#: src/ui/widgets/lyrics_view.rs:199
+msgid "Line by line"
+msgstr "Ligne par ligne"
+
+#: src/ui/widgets/lyrics_view.rs:200
+msgid "line by line"
+msgstr "ligne par ligne"
+
+#: src/ui/widgets/lyrics_view.rs:201
+msgid "No timing"
+msgstr "Sans synchronisation"
+
+#: src/ui/widgets/lyrics_view.rs:202
+msgid "no timing"
+msgstr "sans synchronisation"
+
+#: src/ui/widgets/lyrics_view.rs:224
+msgid "Back to sources"
+msgstr "Retour aux sources"
+
+#: src/ui/widgets/lyrics_view.rs:263 src/ui/widgets/lyrics_view.rs:704
+#: src/ui/widgets/lyrics_view.rs:705
+msgid "No lyrics"
+msgstr "Aucune parole"
+
+#: src/ui/widgets/lyrics_view.rs:263
+msgid "No lyrics found for this track."
+msgstr "Aucune parole trouvée pour cette piste."
+
+#: src/ui/widgets/lyrics_view.rs:288
+msgid "Choose lyrics source"
+msgstr "Choisir la source des paroles"
+
+#: src/ui/widgets/lyrics_view.rs:299
+msgid "Lyrics source"
+msgstr "Source des paroles"
+
+#: src/ui/widgets/lyrics_view.rs:309 src/ui/widgets/lyrics_view.rs:1468
+#: src/ui/widgets/lyrics_view.rs:1511
+msgid "Searching…"
+msgstr "Recherche…"
+
+#. Translators: heading over the choice of what the smaller line under each lyric shows.
+#: src/ui/widgets/lyrics_view.rs:316
+msgid "Second line"
+msgstr "Deuxième ligne"
+
+#. Translators: heading over the buttons that move lyrics earlier or later against the song.
+#: src/ui/widgets/lyrics_view.rs:328
+msgid "Timing"
+msgstr "Synchronisation"
+
+#: src/ui/widgets/lyrics_view.rs:333
+msgid "Lyrics are late"
+msgstr "Les paroles sont en retard"
+
+#: src/ui/widgets/lyrics_view.rs:335
+msgid "Lyrics are early"
+msgstr "Les paroles sont en avance"
+
+#: src/ui/widgets/lyrics_view.rs:337
+msgid "Reset timing"
+msgstr "Réinitialiser la synchronisation"
+
+#: src/ui/widgets/lyrics_view.rs:349
+msgid "Song title"
+msgstr "Titre du morceau"
+
+#: src/ui/widgets/lyrics_view.rs:351
+msgid "Search by name"
+msgstr "Rechercher par nom"
+
+#: src/ui/widgets/lyrics_view.rs:583 src/ui/widgets/lyrics_view.rs:674
+msgid "Not playing"
+msgstr "Aucune lecture"
+
+#: src/ui/widgets/lyrics_view.rs:674
+msgid "Play a song to see lyrics."
+msgstr "Lancez un titre pour voir les paroles."
+
+#: src/ui/widgets/lyrics_view.rs:704
+msgid "No lyrics are saved for this song. They load once you are back online."
+msgstr ""
+"Aucune parole n'est enregistrée pour ce titre. Elles se chargeront une fois "
+"reconnecté."
+
+#: src/ui/widgets/lyrics_view.rs:705
+msgid "Nothing matched automatically. Try another source, or search by name."
+msgstr ""
+"Aucune correspondance automatique. Essayez une autre source ou recherchez par "
+"nom."
+
+#: src/ui/widgets/lyrics_view.rs:726
+#, rust-format
+msgid "Lyrics source: {source}"
+msgstr "Source des paroles : {source}"
+
+#: src/ui/widgets/lyrics_view.rs:762
+msgid "Edit Lyrics"
+msgstr "Modifier les paroles"
+
+#: src/ui/widgets/lyrics_view.rs:762
+msgid "Write Lyrics"
+msgstr "Écrire les paroles"
+
+#: src/ui/widgets/lyrics_view.rs:775
+msgid ""
+"Plain text works. For timing, start a line with [01:23.45]. For word by word "
+"timing, put <01:23.45> before each word, or paste TTML."
+msgstr ""
+"Le texte brut fonctionne. Pour la synchronisation, commencez une ligne par "
+"[01:23.45]. Pour la synchronisation mot par mot, placez <01:23.45> avant "
+"chaque mot, ou collez du TTML."
+
+#: src/ui/widgets/lyrics_view.rs:778
+msgid "Delete My Lyrics"
+msgstr "Supprimer mes paroles"
+
+#: src/ui/widgets/lyrics_view.rs:931
+msgid "Song line copied."
+msgstr "Ligne copiée."
+
+#: src/ui/widgets/lyrics_view.rs:1307
+msgid "Search by name…"
+msgstr "Rechercher par nom…"
+
+#: src/ui/widgets/lyrics_view.rs:1314
+msgid "Edit my lyrics…"
+msgstr "Modifier mes paroles…"
+
+#: src/ui/widgets/lyrics_view.rs:1314
+msgid "Write lyrics…"
+msgstr "Écrire des paroles…"
+
+#: src/ui/widgets/lyrics_view.rs:1321
+msgid "Use automatic choice"
+msgstr "Utiliser le choix automatique"
+
+#: src/ui/widgets/lyrics_view.rs:1322
+#, rust-format
+msgid "Pinned to {preferred}"
+msgstr "Épinglé sur {preferred}"
+
+#. Translators: marks the lyrics source the listener chose to keep for this song.
+#: src/ui/widgets/lyrics_view.rs:1337
+msgid "Pinned"
+msgstr "Épinglé"
+
+#: src/ui/widgets/lyrics_view.rs:1343
+#, rust-format
+msgid "Other matches from {source}"
+msgstr "Autres correspondances depuis {source}"
+
+#: src/ui/widgets/lyrics_view.rs:1486
+#, rust-format
+msgid "No other matches from {source}"
+msgstr "Aucune autre correspondance depuis {source}"
+
+#: src/ui/widgets/lyrics_view.rs:1526
+msgid "Nothing found"
+msgstr "Rien trouvé"
+
+#: src/ui/window.rs:151 src/ui/window.rs:2997
+msgid "Search"
+msgstr "Rechercher"
+
+#: src/ui/window.rs:156
+msgid "Upload Progress"
+msgstr "Progression de l'import"
+
+#: src/ui/window.rs:157
+msgid "Download Progress"
+msgstr "Progression du téléchargement"
+
+#: src/ui/window.rs:184
+msgid "Explore"
+msgstr "Explorer"
+
+#: src/ui/window.rs:197
+msgid "Search..."
+msgstr "Rechercher..."
+
+#: src/ui/window.rs:293
+msgid "No album for this track"
+msgstr "Aucun album pour cette piste"
+
+#: src/ui/window.rs:383
+msgid "Uploads complete"
+msgstr "Imports terminés"
+
+#: src/ui/window.rs:647
+msgid "Back online"
+msgstr "De retour en ligne"
+
+#: src/ui/window.rs:666
+msgid "Offline - downloaded songs still available"
+msgstr "Hors ligne - titres téléchargés toujours disponibles"
+
+#: src/ui/window.rs:701
+msgid "No internet - running in offline mode"
+msgstr "Pas d'internet - fonctionnement en mode hors ligne"
+
+#: src/ui/window.rs:727
+msgid "Already downloaded"
+msgstr "Déjà téléchargé"
+
+#: src/ui/window.rs:749
+msgid "Downloads complete"
+msgstr "Téléchargements terminés"
+
+#: src/ui/window.rs:1093
+msgid "Uploaded artists are not available yet"
+msgstr "Les artistes importés ne sont pas encore disponibles"
+
+#: src/ui/window.rs:1190 src/ui/window.rs:1227
+#, rust-format
+msgid "{n} uploaded song"
+msgid_plural "{n} uploaded songs"
+msgstr[0] "{n} titre importé"
+msgstr[1] "{n} titres importés"
+
+#: src/ui/window.rs:1282
+msgid "Couldn't open your channel"
+msgstr "Impossible d'ouvrir votre chaîne"
+
+#: src/ui/window.rs:1307
+msgid "Mixtapes cannot open this link"
+msgstr "Mixtapes ne peut pas ouvrir ce lien"
+
+#: src/ui/window.rs:1310
+msgid "Could not open the link"
+msgstr "Impossible d'ouvrir le lien"
+
+#: src/ui/window.rs:1971
+#, rust-format
+msgid "Couldn't play track: {reason}"
+msgstr "Impossible de lire la piste : {reason}"
+
+#: src/ui/window.rs:1973
+#, rust-format
+msgid "Couldn't play '{title}': {reason}"
+msgstr "Impossible de lire « {title} » : {reason}"
+
+#: src/ui/window.rs:2383 src/ui/window.rs:2979
+msgid "Preferences"
+msgstr "Préférences"
+
+#: src/ui/window.rs:2385
+msgid "About Mixtapes"
+msgstr "À propos de Mixtapes"
+
+#: src/ui/window.rs:2395
+msgid "Main Menu"
+msgstr "Menu principal"
+
+#: src/ui/window.rs:2416
+msgid "Follow System Style"
+msgstr "Suivre le style du système"
+
+#: src/ui/window.rs:2417
+msgid "Light Style"
+msgstr "Style clair"
+
+#: src/ui/window.rs:2418
+msgid "Dark Style"
+msgstr "Style sombre"
+
+#: src/ui/window.rs:2580
+msgid "Log Out"
+msgstr "Se déconnecter"
+
+#: src/ui/window.rs:2982
+msgid "Go Back / Close Search"
+msgstr "Retour / Fermer la recherche"
+
+#: src/ui/window.rs:2987
+msgid "Minimize"
+msgstr "Réduire"
+
+#: src/ui/window.rs:2993
+msgid "Play / Pause"
+msgstr "Lecture / Pause"
+
+#: src/ui/window.rs:2994
+msgid "Open / Close Player"
+msgstr "Ouvrir / Fermer le lecteur"
