@@ -314,6 +314,19 @@ impl ArtistPage {
         &self.stack
     }
 
+    /// The YouTube Music link for this artist or user channel.
+    pub fn share_link(&self) -> Option<String> {
+        let data_id = self
+            .data
+            .borrow()
+            .as_ref()
+            .and_then(|d| d.channel_id.clone())
+            .filter(|id| !id.is_empty());
+        let raw = self.channel_id.borrow();
+        let id = data_id.as_deref().unwrap_or(raw.as_str());
+        crate::net::links::channel_url(id)
+    }
+
     /// Demo hook: what the radio button does.
     pub fn press_radio(&self) {
         self.on_radio_clicked();
