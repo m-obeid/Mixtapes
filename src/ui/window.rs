@@ -508,6 +508,46 @@ impl MainWindow {
         self.search_entry.grab_focus();
     }
 
+    fn is_player_open(&self) -> bool {
+        if self.is_compact.get() {
+            self.bottom_sheet.is_open()
+        } else {
+            self.main_stack.is_open()
+        }
+    }
+
+    fn current_song_link(&self) -> Option<String> {
+        if let Some(track) = self.ui.player.current_track() {
+            if track.is_upload() {
+                return None;
+            }
+            return crate::net::links::song_url(&track.video_id.0);
+        }
+        crate::net::links::song_url(&self.ui.player.state().video_id())
+    }
+
+    fn visible_page_link(&self) -> Option<String> {
+        match self.visible_pushed_page()? {
+            PushedPage::Playlist(page) => page.share_link(),
+            PushedPage::Artist(page) => page.share_link(),
+            _ => None,
+        }
+    }
+
+    /// The shortcut: copy the link of the current song, album, user or playlist.
+    pub fn copy_current_link(&self) {
+        let link = if self.is_player_open() {
+            self.current_song_link()
+        } else {
+            self.visible_page_link().or_else(|| self.current_song_link())
+        };
+        if let Some(link) = link {
+            crate::ui::copy_to_clipboard(&link);
+            self.add_toast(&tr!("Link copied to clipboard"));
+            tracing::info!(link, "copied link");
+        }
+    }
+
     /// Demo hook: show a page of the expanded player.
     pub fn show_sheet_page(&self, name: &str) {
         self.expanded_player.show_page(name);
@@ -2788,6 +2828,7 @@ fn install_actions(
         ("toggle-player", MainWindow::toggle_player as fn(&MainWindow)),
         ("refresh", MainWindow::refresh_current),
         ("search", MainWindow::start_search),
+        ("copy-link", MainWindow::copy_current_link),
     ] {
         let ctx = ctx.clone();
         add(
@@ -2959,6 +3000,7 @@ fn install_actions(
         set_accels("window.minimize", &["<Primary>m"]);
     }
     set_accels("win.search", &["<Primary>f"]);
+    set_accels("win.copy-link", &["<Primary>l"]);
 }
 
 fn apply_color_scheme(value: &str) {
@@ -2986,6 +3028,7 @@ fn build_shortcuts_dialog() -> adw::ShortcutsDialog {
                 (tr!("Preferences"), "<Primary>comma"),
                 (tr!("Keyboard Shortcuts"), "<Primary>question"),
                 (tr!("Refresh"), "F5 <Primary>r"),
+                (tr!("Copy Link"), "<Primary>l"),
                 (tr!("Go Back / Close Search"), "Escape"),
                 (tr!("Quit"), "<Primary>q"),
                 #[cfg(target_os = "macos")]

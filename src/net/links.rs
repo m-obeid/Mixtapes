@@ -21,6 +21,49 @@ pub enum Link {
     Artist(String),
 }
 
+/// The YouTube Music watch URL for a track, preferring its audio twin when known.
+pub fn song_url(video_id: &str) -> Option<String> {
+    if video_id.is_empty() || video_id.starts_with("demo:") {
+        return None;
+    }
+    Some(format!("https://music.youtube.com/watch?v={}", crate::net::twins::preferred_id(video_id)))
+}
+
+/// The YouTube Music URL for an artist or user channel, stripping any `MPLA` prefix.
+pub fn channel_url(channel_id: &str) -> Option<String> {
+    let id = channel_id.strip_prefix("MPLA").unwrap_or(channel_id);
+    if id.is_empty() || id.starts_with("FEmusic_") {
+        return None;
+    }
+    Some(format!("https://music.youtube.com/channel/{id}"))
+}
+
+/// The YouTube Music URL for a playlist, album, or podcast show.
+/// Albums share their `OLAK` audio playlist id when known; `MPRE` ids use `/browse/`.
+pub fn playlist_url(item_id: &str, is_album: bool, audio_playlist_id: Option<&str>) -> Option<String> {
+    let id = item_id.strip_prefix("VL").unwrap_or(item_id);
+    if id.is_empty()
+        || crate::local_library::is_local(id)
+        || matches!(id, "DOWNLOADS" | "UPLOADS" | "HISTORY")
+        || id.starts_with("FEmusic_library_privately_owned")
+    {
+        return None;
+    }
+    if id.starts_with("OLAK") {
+        return Some(format!("https://music.youtube.com/playlist?list={id}"));
+    }
+    if id.starts_with("MPSP") {
+        return Some(format!("https://music.youtube.com/browse/{id}"));
+    }
+    if is_album || id.starts_with("MPRE") {
+        return Some(match audio_playlist_id.filter(|pid| !pid.is_empty()) {
+            Some(pid) => format!("https://music.youtube.com/playlist?list={pid}"),
+            None => format!("https://music.youtube.com/browse/{id}"),
+        });
+    }
+    Some(format!("https://music.youtube.com/playlist?list={id}"))
+}
+
 /// The app's own link scheme. The desktop entry registers it, so the system
 /// opens `mixtapes://open?url=<link>` here. `mixtapes://music.youtube.com/...`
 /// reads as the same link over https.
@@ -154,6 +197,33 @@ mod tests {
         assert!(!is_youtube_url("youtube.com"));
         assert!(is_youtube_url("https://www.youtube.com/@RickAstleyYT"));
         assert_eq!(parse("https://www.youtube.com/@RickAstleyYT"), None, "a handle needs YouTube to resolve");
+    }
+
+    #[test]
+    fn built_links_round_trip_and_skip_local_items() {
+        assert_eq!(song_url("dQw4w9WgXcQ").as_deref(), Some("https://music.youtube.com/watch?v=dQw4w9WgXcQ"));
+        assert_eq!(song_url(""), None);
+        assert_eq!(song_url("demo:1"), None);
+
+        assert_eq!(channel_url("UCabc").as_deref(), Some("https://music.youtube.com/channel/UCabc"));
+        assert_eq!(channel_url("MPLAUCabc").as_deref(), Some("https://music.youtube.com/channel/UCabc"));
+        assert_eq!(channel_url("FEmusic_library_privately_owned_artist"), None);
+        assert_eq!(channel_url(""), None);
+
+        assert_eq!(playlist_url("PLabc", false, None).as_deref(), Some("https://music.youtube.com/playlist?list=PLabc"));
+        assert_eq!(playlist_url("VLPLabc", false, None).as_deref(), Some("https://music.youtube.com/playlist?list=PLabc"));
+        assert_eq!(playlist_url("OLAK5uy_x", false, None).as_deref(), Some("https://music.youtube.com/playlist?list=OLAK5uy_x"));
+        assert_eq!(playlist_url("MPREb_1", true, Some("OLAK5uy_y")).as_deref(), Some("https://music.youtube.com/playlist?list=OLAK5uy_y"));
+        assert_eq!(playlist_url("MPREb_1", true, None).as_deref(), Some("https://music.youtube.com/browse/MPREb_1"));
+        assert_eq!(playlist_url("MPSPPLabc", false, None).as_deref(), Some("https://music.youtube.com/browse/MPSPPLabc"));
+        assert_eq!(playlist_url("LOCAL_LIKED", false, None), None);
+        assert_eq!(playlist_url("DOWNLOADS", false, None), None);
+        assert_eq!(playlist_url("UPLOADS", false, None), None);
+        assert_eq!(playlist_url("FEmusic_library_privately_owned_release_detail1", true, None), None);
+
+        assert_eq!(parse(&channel_url("MPLAUCabc").unwrap()), Some(Link::Artist("UCabc".into())));
+        assert_eq!(parse(&playlist_url("MPREb_1", true, None).unwrap()), Some(Link::Album("MPREb_1".into())));
+        assert_eq!(parse(&playlist_url("VLPLabc", false, None).unwrap()), Some(Link::Playlist("PLabc".into())));
     }
 
     /// `cargo test -- --ignored a_handle_resolves --nocapture`

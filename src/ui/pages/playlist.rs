@@ -421,6 +421,13 @@ impl PlaylistPage {
         self.playlist_id.borrow().clone()
     }
 
+    /// The YouTube Music link for this playlist, album, or podcast, when shareable.
+    pub fn share_link(&self) -> Option<String> {
+        let pid = self.playlist_id()?;
+        let is_album = pid.starts_with("MPRE") || pid.starts_with("OLAK");
+        crate::net::links::playlist_url(&pid, is_album, self.audio_playlist_id.borrow().as_deref())
+    }
+
     /// The queue this page starts: its id and the title the queue header shows.
     fn queue_source(&self) -> Option<QueueSource> {
         self.playlist_id().map(|id| QueueSource::new(id, self.title_text.borrow().clone()))
@@ -1853,12 +1860,11 @@ impl PlaylistPage {
         queue_section.append(Some(&tr!("Play Next")), Some("page.play_all_next"));
         queue_section.append(Some(&tr!("Add to Queue")), Some("page.add_all_to_queue"));
         self.more_menu.append_section(None, &queue_section);
-        let local = self.playlist_id.borrow().as_deref().is_some_and(crate::local_library::is_local);
         self.more_menu.append(Some(&tr!("Add all to Playlist…")), Some("page.show_add_all_to_playlist"));
         if self.ctx.online.is_online() && (self.audio_playlist_id.borrow().is_some() || self.playlist_id.borrow().is_some()) {
             self.more_menu.append(Some(&tr!("Start Radio")), Some("page.start_radio"));
         }
-        if !local {
+        if self.share_link().is_some() {
             self.more_menu.append(Some(&tr!("Copy Link")), Some("page.copy_link"));
         }
         self.more_menu.append(Some(&tr!("Download All")), Some("page.download_all"));
@@ -1939,10 +1945,7 @@ impl PlaylistPage {
     }
 
     fn on_copy_link_clicked(&self) {
-        let Some(pid) = self.playlist_id() else { return };
-        let is_album = pid.starts_with("MPRE") || pid.starts_with("OLAK");
-        let link = yt_music_link(&pid, is_album, self.audio_playlist_id.borrow().as_deref());
-        if !link.is_empty() {
+        if let Some(link) = self.share_link() {
             copy_to_clipboard(&link);
             toast(&self.stack, &tr!("Link copied to clipboard"));
             tracing::info!(link, "copied link");
@@ -3101,23 +3104,9 @@ fn artist_markup(artists: &[Person]) -> String {
 }
 
 /// Port of get_yt_music_link: albums share their OLAK playlist, MPRE ids are internal.
+#[cfg(test)]
 fn yt_music_link(item_id: &str, is_album: bool, audio_playlist_id: Option<&str>) -> String {
-    if item_id.is_empty() {
-        return String::new();
-    }
-    if item_id.starts_with("OLAK") {
-        return format!("https://music.youtube.com/playlist?list={item_id}");
-    }
-    if item_id.starts_with("MPSP") {
-        return format!("https://music.youtube.com/browse/{item_id}");
-    }
-    if is_album || item_id.starts_with("MPRE") {
-        return match audio_playlist_id {
-            Some(pid) => format!("https://music.youtube.com/playlist?list={pid}"),
-            None => format!("https://music.youtube.com/browse/{item_id}"),
-        };
-    }
-    format!("https://music.youtube.com/playlist?list={item_id}")
+    crate::net::links::playlist_url(item_id, is_album, audio_playlist_id).unwrap_or_default()
 }
 
 /// The endpoint side of _fetch_playlist_details, on the runtime.

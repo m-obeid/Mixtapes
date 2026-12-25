@@ -217,15 +217,14 @@ pub fn build_song_menu(anchor: &impl IsA<gtk::Widget>, track: &Track, player: &R
         builder.add(extra.section, &extra.label, &format!("extra-{i}"), extra.first, extra.callback);
     }
 
-    if !vid.is_empty() && !hidden("copy_link") {
-        let vid = vid.clone();
-        let anchor = anchor.clone();
-        builder.add(Section::Clipboard, &tr!("Copy Link"), "copy-link", false, Rc::new(move || {
-            // The song version, when the row is a music video with a known twin.
-            let url = format!("https://music.youtube.com/watch?v={}", crate::net::twins::preferred_id(&vid));
-            copy_to_clipboard(&url);
-            toast(&anchor, &tr!("Link copied"));
-        }));
+    if !hidden("copy_link") {
+        if let Some(url) = crate::net::links::song_url(&vid) {
+            let anchor = anchor.clone();
+            builder.add(Section::Clipboard, &tr!("Copy Link"), "copy-link", false, Rc::new(move || {
+                copy_to_clipboard(&url);
+                toast(&anchor, &tr!("Link copied"));
+            }));
+        }
     }
 
     builder.build()
@@ -344,16 +343,18 @@ pub fn show_item_menu_with(anchor: &impl IsA<gtk::Widget>, x: f64, y: f64, item:
     }
 
     let url = match item.kind {
-        ItemKind::Playlist => format!("https://music.youtube.com/playlist?list={}", item.id),
-        ItemKind::Album => format!("https://music.youtube.com/browse/{}", item.id),
-        _ => format!("https://music.youtube.com/channel/{}", item.id),
+        ItemKind::Playlist => crate::net::links::playlist_url(&item.id, false, None),
+        ItemKind::Album => crate::net::links::playlist_url(&item.id, true, None),
+        _ => crate::net::links::channel_url(&item.id),
     };
     if !on_device {
-        let anchor_c = anchor_w.clone();
-        builder.add(Section::Clipboard, &tr!("Copy Link"), "copy-link", false, Rc::new(move || {
-            copy_to_clipboard(&url);
-            toast(&anchor_c, &tr!("Link copied"));
-        }));
+        if let Some(url) = url {
+            let anchor_c = anchor_w.clone();
+            builder.add(Section::Clipboard, &tr!("Copy Link"), "copy-link", false, Rc::new(move || {
+                copy_to_clipboard(&url);
+                toast(&anchor_c, &tr!("Link copied"));
+            }));
+        }
     }
     for (i, extra) in extras.into_iter().enumerate() {
         builder.add(extra.section, &extra.label, &format!("extra-{i}"), extra.first, extra.callback);
