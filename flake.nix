@@ -11,11 +11,7 @@
       let
         pkgs = import nixpkgs { inherit system; };
 
-        version = pkgs.lib.pipe (self + "/com.pocoguy.Muse.metainfo.xml") [
-          builtins.readFile
-          (builtins.match ".*<releases>[^<]*<release version=\"([^\"]+)\"[^>]*>.*")
-          builtins.head
-        ];
+        mixtapes = pkgs.callPackage ./package.nix { };
 
         gstPlugins = with pkgs.gst_all_1; [
           gstreamer
@@ -27,67 +23,6 @@
         # yt-dlp is the fallback stream resolver and the downloader. It wants a
         # JavaScript runtime for YouTube's player code, and ffmpeg to convert.
         runtimeTools = [ pkgs.yt-dlp pkgs.nodejs pkgs.ffmpeg ];
-
-        # The v8 crate under the PO-token minter downloads a prebuilt library in
-        # its build script. The sandbox has no network, so it is fetched here and
-        # handed over through RUSTY_V8_ARCHIVE. The version follows v8 in Cargo.lock.
-        rustyV8Version = "130.0.7";
-        rustyV8Archive = pkgs.fetchurl {
-          url = "https://github.com/denoland/rusty_v8/releases/download/v${rustyV8Version}/librusty_v8_release_${pkgs.stdenv.hostPlatform.rust.rustcTarget}.a.gz";
-          hash = {
-            x86_64-linux = "sha256-pkdsuU6bAkcIHEZUJOt5PXdzK424CEgTLXjLtQ80t10=";
-            aarch64-linux = "sha256-vu/ns1q+53FZ98tVCWZmsHYwwRBH1fOnTdBlhjcpkVo=";
-          }.${system};
-        };
-
-        mixtapes = pkgs.rustPlatform.buildRustPackage {
-          pname = "mixtapes";
-          inherit version;
-          src = self;
-          cargoLock.lockFile = ./Cargo.lock;
-
-          nativeBuildInputs = [
-            pkgs.pkg-config
-            pkgs.wrapGAppsHook4
-            # build.rs runs glib-compile-resources for the stylesheet and icons.
-            pkgs.glib
-          ];
-
-          buildInputs = [
-            pkgs.gtk4
-            pkgs.libadwaita
-            pkgs.webkitgtk_6_0
-            pkgs.sqlite
-            pkgs.glib-networking
-            # The ytmusicapi crate brings reqwest with native TLS, so openssl-sys builds too.
-            pkgs.openssl
-          ] ++ gstPlugins;
-
-          RUSTY_V8_ARCHIVE = rustyV8Archive;
-
-          # The tests that matter need the network or a signed-in session.
-          doCheck = false;
-
-          postInstall = ''
-            ln -s mixtapes $out/bin/muse
-            install -Dm644 com.pocoguy.Muse.desktop $out/share/applications/com.pocoguy.Muse.desktop
-            install -Dm644 com.pocoguy.Muse.metainfo.xml $out/share/metainfo/com.pocoguy.Muse.metainfo.xml
-            install -Dm644 assets/icons/hicolor/scalable/apps/com.pocoguy.Muse.svg $out/share/icons/hicolor/scalable/apps/com.pocoguy.Muse.svg
-            install -Dm644 assets/icons/hicolor/symbolic/apps/com.pocoguy.Muse-symbolic.svg $out/share/icons/hicolor/symbolic/apps/com.pocoguy.Muse-symbolic.svg
-          '';
-
-          preFixup = ''
-            gappsWrapperArgs+=(--prefix PATH : ${pkgs.lib.makeBinPath runtimeTools})
-          '';
-
-          meta = {
-            description = "A modern, Linux-first YouTube Music player";
-            homepage = "https://github.com/m-obeid/Mixtapes";
-            license = pkgs.lib.licenses.gpl3Plus;
-            mainProgram = "mixtapes";
-            platforms = pkgs.lib.platforms.linux;
-          };
-        };
       in {
         packages.default = mixtapes;
 
