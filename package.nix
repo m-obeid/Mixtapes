@@ -12,6 +12,7 @@
   sqlite,
   glib-networking,
   openssl,
+  aws-lc,
   gst_all_1,
   yt-dlp,
   nodejs,
@@ -71,6 +72,9 @@ rustPlatform.buildRustPackage {
     glib-networking
     # The ytmusicapi crate brings reqwest with native TLS, so openssl-sys builds too.
     openssl
+    # rustls' aws-lc-rs backend pulls aws-lc-sys. nixpkgs' Cargo setup hook sets
+    # AWS_LC_SYS_USE_SYSTEM=1, which requires a system AWS-LC instead of vendoring.
+    aws-lc
   ] ++ gstPlugins;
 
   RUSTY_V8_ARCHIVE = rustyV8Archive;
