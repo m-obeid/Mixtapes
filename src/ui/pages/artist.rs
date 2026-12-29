@@ -419,7 +419,7 @@ impl ArtistPage {
             self.name_label.set_label(name);
         }
         self.stack.set_visible_child_name("loading");
-        let api = self.ctx.net.client().api();
+        let api = self.ctx.net.client().localized_api().unwrap_or_else(|| self.ctx.net.client().api());
         let id = channel_id.to_owned();
         let handle = self
             .ctx
@@ -908,7 +908,7 @@ impl ArtistPage {
         };
         spinner.set_visible(true);
         btn.set_sensitive(false);
-        let api = self.ctx.net.client().api();
+        let api = self.ctx.net.client().localized_api().unwrap_or_else(|| self.ctx.net.client().api());
         let browse = browse_id.clone();
         let handle = self
             .ctx
@@ -1127,7 +1127,7 @@ impl ArtistPage {
             self.ctx.nav.refresh_library();
             return;
         }
-        let api = self.ctx.net.client().api();
+        let api = self.ctx.net.client().localized_api().unwrap_or_else(|| self.ctx.net.client().api());
         let id = channel_id.clone();
         let handle = self.ctx.net.spawn(async move {
             if new {
